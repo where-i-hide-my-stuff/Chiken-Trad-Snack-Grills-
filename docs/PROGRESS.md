@@ -44,9 +44,24 @@ Numbers 24 to 27 (effects, video, 3D) are version 2. Add them only when the owne
 
 ## Answers from the owner
 
-- Opening hours: 8 AM to 12 midnight, both branches.
-- Language: Arabic (English not yet decided).
+From the owner (014):
 - Real client: the website is made at their request.
+- Open 8 AM to 12 midnight, both branches.
+- The site is in Arabic.
+- Payment: they also take Whish on delivery.
+
+Claude's recommendations, used with the owner's permission (restaurant to confirm):
+- Prices in L.L.; menu 700 means 700,000.
+- Arabic name «تشكن طراد». Arabic only, no English for now.
+- Customers order on the site. Both branches share one staff order list.
+- Payment: cash or Whish, both paid on delivery.
+- Delivery fee by area. Areas and fees: [PLACEHOLDER].
+- Items without a price are shown but cannot be ordered.
+- Real phone photos. Until they arrive, design without photos.
+- Colors: black and yellow, like the menu.
+- Extras (part 5): categories, hide item, page tags, faster files.
+
+For task 05: the template has CASH and TRANSFER, and a transfer order must be paid before delivery. Whish on delivery should not use TRANSFER as it is. Add it as a method that works like cash.
 
 ## Decisions and reasons
 

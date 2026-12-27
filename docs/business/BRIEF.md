@@ -34,5 +34,5 @@ The menu writes short numbers (700); posters also write 1,100,000. Likely thousa
 - عصير: كوكتيل، منجا، ليمون، جزر، تفاح، ليموناضه
 - كريب: White, Oreo, Lotus White, Pistachios, Nutella, Kinder, Lotus, Brownies
 
-## Still to ask the owner (task 02)
-Currency and missing prices, Arabic name, opening hours, delivery areas and fees, payment, languages, real food photos (some poster pictures look generated or heavily edited).
+## Answers
+See `docs/PROGRESS.md`. Some poster pictures look generated or heavily edited: use real photos.
