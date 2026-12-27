@@ -248,6 +248,10 @@ Each order is sent with a `requestId` (a new UUID). Sending the same one again r
 order, so a double click or a retry cannot order twice. "Paid" is set by staff; with online
 payment, set it only from the payment company's signed confirmation.
 
+Staff move an order from new to paid to delivered. A cash order can go straight to delivered, because
+the money is collected at the door. A delivered order cannot be changed. An account with a new or paid
+order cannot be deleted, so the delivery details are not lost.
+
 ## Email delivery
 
 Emails are saved in the database until they are sent, so a restart does not lose them.

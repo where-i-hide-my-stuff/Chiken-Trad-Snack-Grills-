@@ -628,6 +628,9 @@ test('orders keep delivery details, email both sides, and forget the person when
   assert.match(mails.findLast((mail) => mail.to === me.email).text, /شكرًا.*\$3\.00/);
   assert.equal(mails.findLast((mail) => mail.to === 'shop@example.com').subject, `New order #${saved.id}`);
 
+  // An open order blocks deletion
+  assert.equal((await call('auth/delete', { cookie: me.cookie, body: { password } })).status, 400);
+  assert.ok((await call(`orders/${saved.id}/cancel`, { cookie: me.cookie, body: {} })).ok);
   assert.equal((await call('auth/delete', { cookie: me.cookie, body: { password } })).status, 200);
   const left = await db().order.findUnique({ where: { id: saved.id } });
   assert.deepEqual(
@@ -731,4 +734,43 @@ test('visitors see items and pictures without signing in, and nothing more', asy
   assert.equal((await call(`${path}/image`, { method: 'DELETE' })).status, 401);
   assert.equal((await call('orders')).status, 401);
   assert.equal((await call('orders/payment-info')).status, 401);
+});
+
+test('delivered: cash goes straight there, a transfer is paid first, and it is final', async () => {
+  const staff = await makeUser('courier', 'STAFF');
+  const buyer = await makeUser('buyer', 'CUSTOMER');
+  const { id: userId } = await db().user.findUniqueOrThrow({ where: { email: buyer.email } });
+  const make = (paymentMethod) => db().order.create({ data: { userId, totalCents: 100, paymentMethod } });
+  const move = async (order, status, cookie = staff.cookie) =>
+    (await call(`orders/${order.id}`, { cookie, body: { status }, method: 'PATCH' })).status;
+
+  const cash = await make('CASH');
+  assert.equal(await move(cash, 'DELIVERED', buyer.cookie), 403);
+  assert.equal(await move(cash, 'DELIVERED'), 200);
+  for (const status of ['PAID', 'CANCELLED', 'DELIVERED']) assert.equal(await move(cash, status), 409, status);
+
+  const transfer = await make('TRANSFER');
+  assert.equal(await move(transfer, 'DELIVERED'), 409);
+  assert.equal(await move(transfer, 'PAID'), 200);
+  // Paid but not delivered is still open
+  const erase = () => call('auth/delete', { cookie: buyer.cookie, body: { password } });
+  assert.equal((await erase()).status, 400);
+  assert.equal(await move(transfer, 'DELIVERED'), 200);
+  assert.equal((await erase()).status, 200);
+});
+
+test('deleting an account removes its contact messages only', async () => {
+  const me = await makeUser('writer', 'CUSTOMER');
+  const other = `other-${me.email}`;
+  const write = (address) =>
+    db().contactMessage.create({ data: { name: 'N', email: address, message: 'Hello there' } });
+  // Capital letters in the typed address make no difference
+  await write(me.email.toUpperCase());
+  await write(other);
+  assert.equal((await call('auth/delete', { cookie: me.cookie, body: { password } })).status, 200);
+  const left = await db().contactMessage.findMany({ where: { email: { in: [me.email.toUpperCase(), other] } } });
+  assert.deepEqual(
+    left.map((message) => message.email),
+    [other],
+  );
 });

@@ -75,8 +75,8 @@ export class OrderInput {
 }
 
 export class OrderStatusInput {
-  @IsIn([OrderStatus.PAID, OrderStatus.CANCELLED])
-  @ApiProperty({ enum: [OrderStatus.PAID, OrderStatus.CANCELLED] })
+  @IsIn([OrderStatus.PAID, OrderStatus.DELIVERED, OrderStatus.CANCELLED])
+  @ApiProperty({ enum: [OrderStatus.PAID, OrderStatus.DELIVERED, OrderStatus.CANCELLED] })
   status: OrderStatus;
 }
 

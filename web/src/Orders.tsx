@@ -81,9 +81,12 @@ export function Orders({ isStaff }: { isStaff: boolean }) {
     });
   }
 
-  function setStatus(order: Order, status: 'PAID' | 'CANCELLED') {
+  function setStatus(order: Order, status: 'PAID' | 'DELIVERED' | 'CANCELLED') {
     const paid = order.status === 'PAID' ? ' It is already paid.' : '';
-    const question = status === 'PAID' ? `Mark order #${order.id} as paid?` : `Cancel order #${order.id}?${paid}`;
+    const question =
+      status === 'CANCELLED'
+        ? `Cancel order #${order.id}?${paid}`
+        : `Mark order #${order.id} as ${status.toLowerCase()}?`;
     if (confirm(question)) send(`orders/${order.id}`, 'PATCH', { status });
   }
 
@@ -141,6 +144,11 @@ export function Orders({ isStaff }: { isStaff: boolean }) {
                 Mark paid
               </button>
             )}{' '}
+            {isStaff && (order.status === 'PAID' || (order.status === 'NEW' && order.paymentMethod !== 'TRANSFER')) && (
+              <button disabled={busy} onClick={() => setStatus(order, 'DELIVERED')}>
+                Mark delivered
+              </button>
+            )}{' '}
             {!isStaff && order.status === 'NEW' && (
               <button
                 disabled={busy}
@@ -149,7 +157,7 @@ export function Orders({ isStaff }: { isStaff: boolean }) {
                 Cancel order
               </button>
             )}
-            {isStaff && order.status !== 'CANCELLED' && (
+            {isStaff && (order.status === 'NEW' || order.status === 'PAID') && (
               <button disabled={busy} onClick={() => setStatus(order, 'CANCELLED')}>
                 Cancel order
               </button>

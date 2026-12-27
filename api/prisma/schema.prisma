@@ -63,6 +63,7 @@ model AuthToken {
 enum OrderStatus {
   NEW
   PAID
+  DELIVERED
   CANCELLED
 }
 

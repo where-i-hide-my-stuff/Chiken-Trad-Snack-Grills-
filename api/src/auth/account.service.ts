@@ -77,7 +77,11 @@ export class AccountService {
       select: { action: true, createdAt: true },
       orderBy: { id: 'asc' },
     });
-    return { account, orders, activity };
+    // Only a confirmed address proves that the messages are theirs
+    const messages = account.emailVerified
+      ? await this.db.contactMessage.findMany({ where: { email: { equals: account.email, mode: 'insensitive' } } })
+      : [];
+    return { account, orders, activity, messages };
   }
 
   // Personal data is erased. The row stays, so order records remain complete.
@@ -86,6 +90,12 @@ export class AccountService {
     const unusable = await hash(randomBytes(32).toString('hex'), 12);
     await this.db.$transaction(async (tx) => {
       await lockAdmins(tx);
+      // An open order still needs the name, phone and address
+      const openOrders = await tx.order.count({ where: { userId: id, status: { in: ['NEW', 'PAID'] } } });
+      if (openOrders) throw new BadRequestException('You have open orders. Cancel them or wait for delivery first.');
+      if (user.emailVerified) {
+        await tx.contactMessage.deleteMany({ where: { email: { equals: user.email, mode: 'insensitive' } } });
+      }
       await tx.authToken.deleteMany({ where: { userId: id } });
       await tx.order.updateMany({
         where: { userId: id },

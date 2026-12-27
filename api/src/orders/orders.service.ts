@@ -119,10 +119,16 @@ export class OrdersService {
 
   async setStatus(user: CurrentUser, id: number, status: OrderStatus) {
     await this.get(user, id);
-    // NEW can become PAID or CANCELLED, PAID can only be CANCELLED
-    const from: OrderStatus[] = status === 'PAID' ? ['NEW'] : ['NEW', 'PAID'];
+    // NEW can become PAID or CANCELLED, PAID can become DELIVERED or CANCELLED.
+    // Cash is collected at the door, so a NEW cash order can go straight to DELIVERED
+    const allowed: Prisma.OrderWhereInput = {
+      PAID: { status: 'NEW' as const },
+      DELIVERED: { OR: [{ status: 'PAID' as const }, { status: 'NEW' as const, paymentMethod: 'CASH' as const }] },
+      CANCELLED: { status: { in: ['NEW' as const, 'PAID' as const] } },
+      NEW: { id: -1 },
+    }[status];
     await this.db.$transaction(async (tx) => {
-      const { count } = await tx.order.updateMany({ where: { id, status: { in: from } }, data: { status } });
+      const { count } = await tx.order.updateMany({ where: { id, ...allowed }, data: { status } });
       if (!count) throw new ConflictException('The order cannot be changed to this status');
       await audit(tx, `order.status=${status}`, user.id, id);
     });
