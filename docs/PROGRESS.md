@@ -45,3 +45,7 @@ Numbers 24 to 27 (effects, video, 3D) are version 2. Add them only when the owne
 ## Answers from the owner
 
 ## Decisions and reasons
+
+- Claude: master prompt is `docs/MASTER-PROMPT.md` (the v2 text). The older version is not used: it forces video and 3D.
+- Owner: the photos in `docs/business/` are the business information. See `docs/business/BRIEF.md`.
+- Claude: `main` was first filled with the template at `afc51d7`, the one push to main, so the empty repository had code.
