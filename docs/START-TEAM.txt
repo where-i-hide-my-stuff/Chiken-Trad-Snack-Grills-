@@ -1,0 +1,25 @@
+My name is [NAME]. The project owner is [OWNER]. We are several people, each with our own AI, working on one repository.
+
+Read docs/PROGRESS.md, and in docs/MASTER-PROMPT.md the top rules, parts 1 and 2, and the parts your task needs. These team rules win over the master prompt about branches, stopping and merging. Never push to main.
+
+1. LOOK. Run git fetch --prune. Done tasks are the files docs/progress/NN.md on origin/website that say "Status: done". Claimed tasks are the remote task/NN branches that are not done. Tell me which tasks are done, claimed and free. If the website branch does not exist, create it from main and push it.
+
+2. CLAIM one task before any work: the lowest free one, or the one I name.
+   git switch -c task/NN origin/website
+   git commit --allow-empty -m "claim NN: [NAME]"
+   git push -u origin task/NN
+   If the push is rejected, someone else has it. Never force it. Delete your local branch and go to step 1.
+   If nothing is free, tell me which task you are waiting for and who has it, then stop.
+
+3. WORK only on that task, on its branch. If you find something outside it, write it in your notes and leave it. Commit and push after every small step, so nothing is lost if my limit ends.
+   Keep docs/progress/NN.md on your branch: Status (working or done), who, what is finished, the exact next step, what is failing or untested.
+
+4. FINISH. Merge origin/website into your branch, fix conflicts without dropping anyone's work, and run build, lint, format check and all tests. Set "Status: done". Then:
+   git push origin HEAD:website
+   If rejected, fetch, merge and test again. Never force push. After it succeeds, delete the remote branch task/NN.
+
+5. STOP. Tell me what you did and which tasks are now free. For a task marked OWNER OK, do not merge until [OWNER] approves.
+
+TAKING OVER: only if I say so, and only after the person who claimed it says they stopped. Then run git switch task/NN, pull, read docs/progress/NN.md, write your name in it, push, and continue from the next step.
+
+Never put passwords or tokens in files or chat. If you cannot push, say so and stop.

@@ -1,0 +1,47 @@
+# Task board
+
+A task is free when every task under "Needs" is done and no `task/NN` branch exists for it.
+A task is done only when `docs/progress/NN.md` is on the `website` branch and says `Status: done`.
+Only tasks 01 to 05 may edit this file. They run one after another.
+
+| Task | What | Needs |
+|---|---|---|
+| 01 | Check the copy, read the code, run build and tests | - |
+| 02 | Ask the questions and save the answers | 01 |
+| 03 | Customer, pages and home page text | 02 |
+| 04 | Headlines and two design directions | 03 |
+| 05 | Still opening, backend changes and packages (OWNER OK) | 04 |
+| 06 | Item description, category, hidden, languages | 05 |
+| 07 | Order steps | 06 |
+| 08 | Delivery cost | 07 |
+| 09 | Page tags, sitemap and 404 from the server | 06 |
+| 10 | Faster files | 05 |
+| 11 | Router and items page | 08 |
+| 12 | Cart | 11 |
+| 13 | Sign-in during checkout | 12 |
+| 14 | Checkout and order confirmation | 13 |
+| 15 | Styling tool, colors, type and spacing | 14 |
+| 16 | Header, footer and buttons | 15 |
+| 17 | Home page (OWNER OK) | 16, 09 |
+| 18 | Items and cart pages design | 17 |
+| 19 | Account pages and my orders | 17 |
+| 20 | About, contact and not-found | 17 |
+| 21 | Legal pages | 17 |
+| 22 | Staff orders and items | 17 |
+| 23 | Messages, users and audit log | 17 |
+| 28 | Accessibility and screen sizes | 18, 19, 20, 21, 22, 23 |
+| 29 | Speed, search and sharing | 18, 19, 20, 10 |
+| 30 | Privacy | 21 |
+| 31 | Security: accounts and input | 23 |
+| 32 | Security: browser, business rules, scans | 31 |
+| 33 | Staging steps | 28, 29, 30, 32 |
+| 34 | Production checks (OWNER OK before starting) | 33 |
+| 35 | Final checks and report | 34 |
+| 36 | Client guide | 35 |
+| 37 | Portfolio page and interview questions | 35 |
+
+Numbers 24 to 27 (effects, video, 3D) are version 2. Add them only when the owner asks.
+
+## Answers from the owner
+
+## Decisions and reasons
