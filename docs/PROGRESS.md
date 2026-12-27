@@ -44,7 +44,8 @@ Numbers 24 to 27 (effects, video, 3D) are version 2. Add them only when the owne
 
 ## Answers from the owner
 
-- Opening hours: "from 8 to 12" (AM or PM of 12 and both branches not yet confirmed).
+- Opening hours: 8 AM to 12 midnight, both branches.
+- Language: Arabic (English not yet decided).
 - Real client: the website is made at their request.
 
 ## Decisions and reasons
