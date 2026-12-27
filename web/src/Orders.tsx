@@ -93,38 +93,42 @@ export function Orders({ isStaff }: { isStaff: boolean }) {
   return (
     <section>
       <h2>Orders</h2>
-      {/* A different choice is a different order */}
-      <form onSubmit={create} onChange={() => (nextId.current = requestId())}>
-        <select name="item" aria-label="Item" required onFocus={loadItems}>
-          <option value="">Choose an item</option>
-          {items.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-        <input name="quantity" type="number" aria-label="Quantity" min={1} max={1000} defaultValue={1} required />
-        <input name="customerName" aria-label="Your name" placeholder="Your name" maxLength={100} required />
-        <input name="phone" type="tel" aria-label="Phone number" placeholder="Phone number" maxLength={20} required />
-        <input name="address" aria-label="Delivery address" placeholder="Delivery address" maxLength={300} required />
-        <input name="note" aria-label="Note (optional)" placeholder="Note (optional)" maxLength={500} />
-        {transfer && (
-          <>
-            <select name="paymentMethod" aria-label="Payment">
-              <option value="CASH">Cash on delivery</option>
-              <option value="TRANSFER">Money transfer</option>
-            </select>
-            <p>For a transfer: {transfer}</p>
-            <input
-              name="paymentReference"
-              aria-label="Transfer number (if already sent)"
-              placeholder="Transfer number (if already sent)"
-              maxLength={100}
-            />
-          </>
-        )}
-        <button disabled={busy}>Place order</button>
-      </form>
+      {/* Staff mostly handle orders, so for them the form starts closed */}
+      <details open={!isStaff}>
+        <summary>New order</summary>
+        {/* A different choice is a different order */}
+        <form onSubmit={create} onChange={() => (nextId.current = requestId())}>
+          <select name="item" aria-label="Item" required onFocus={loadItems}>
+            <option value="">Choose an item</option>
+            {items.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <input name="quantity" type="number" aria-label="Quantity" min={1} max={1000} defaultValue={1} required />
+          <input name="customerName" aria-label="Your name" placeholder="Your name" maxLength={100} required />
+          <input name="phone" type="tel" aria-label="Phone number" placeholder="Phone number" maxLength={20} required />
+          <input name="address" aria-label="Delivery address" placeholder="Delivery address" maxLength={300} required />
+          <input name="note" aria-label="Note (optional)" placeholder="Note (optional)" maxLength={500} />
+          {transfer && (
+            <>
+              <select name="paymentMethod" aria-label="Payment">
+                <option value="CASH">Cash on delivery</option>
+                <option value="TRANSFER">Money transfer</option>
+              </select>
+              <p>For a transfer: {transfer}</p>
+              <input
+                name="paymentReference"
+                aria-label="Transfer number (if already sent)"
+                placeholder="Transfer number (if already sent)"
+                maxLength={100}
+              />
+            </>
+          )}
+          <button disabled={busy}>Place order</button>
+        </form>
+      </details>
       {placed && <p role="status">{placed}</p>}
       {error && <p role="alert">{error}</p>}
       {orders.length === 0 && <p>No orders yet.</p>}

@@ -18,27 +18,30 @@ export function Password() {
 
   return (
     <section>
-      <h2>Change password</h2>
-      <form onSubmit={submit}>
-        <input
-          name="currentPassword"
-          type="password"
-          aria-label="Current password"
-          placeholder="Current password"
-          autoComplete="current-password"
-          required
-        />
-        <input
-          name="newPassword"
-          type="password"
-          aria-label="New password (8+ characters)"
-          placeholder="New password (8+ characters)"
-          autoComplete="new-password"
-          minLength={8}
-          required
-        />
-        <button>Change password</button>
-      </form>
+      <h2>Account</h2>
+      <details>
+        <summary>Change password</summary>
+        <form onSubmit={submit}>
+          <input
+            name="currentPassword"
+            type="password"
+            aria-label="Current password"
+            placeholder="Current password"
+            autoComplete="current-password"
+            required
+          />
+          <input
+            name="newPassword"
+            type="password"
+            aria-label="New password (8+ characters)"
+            placeholder="New password (8+ characters)"
+            autoComplete="new-password"
+            minLength={8}
+            required
+          />
+          <button>Change password</button>
+        </form>
+      </details>
       {message && <p role="status">{message}</p>}
     </section>
   );

@@ -98,7 +98,7 @@ export function Items({ canEdit }: { canEdit: boolean }) {
   return (
     <section>
       <h2>Items</h2>
-      <ul>
+      <ul className="cards">
         {items.map((item) => (
           <li key={item.id}>
             {item.imageVersion && (
@@ -121,9 +121,10 @@ export function Items({ canEdit }: { canEdit: boolean }) {
       </ul>
       {page > 1 && <button onClick={() => setPage(page - 1)}>Previous</button>}{' '}
       {hasMore && <button onClick={() => setPage(page + 1)}>Next</button>}
+      {/* Closed until needed. Editing an item opens it */}
       {canEdit && (
-        <>
-          <h3>{editing ? `Edit ${editing.name}` : 'Add an item'}</h3>
+        <details open={editing ? true : undefined}>
+          <summary>{editing ? `Edit ${editing.name}` : 'Add an item'}</summary>
           <form key={editing?.id ?? 'new'} onSubmit={save}>
             <input
               ref={nameField}
@@ -161,7 +162,7 @@ export function Items({ canEdit }: { canEdit: boolean }) {
               </button>
             )}
           </form>
-        </>
+        </details>
       )}
       {error && <p role="alert">{error}</p>}
     </section>

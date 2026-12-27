@@ -2,15 +2,10 @@ import { FormEvent, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, signedOut, User } from './api';
 import { useBusy } from './useBusy';
+import { Dashboard } from './Dashboard';
 import { Items } from './Items';
 import { EmailLink } from './EmailLink';
-import { Password } from './Password';
-import { Account } from './Account';
-import { AuditLog } from './AuditLog';
-import { Users } from './Users';
-import { Orders } from './Orders';
 import { Contact } from './Contact';
-import { Messages } from './Messages';
 import { CrashScreen } from './CrashScreen';
 import { brand } from './brand';
 import './styles.css';
@@ -106,33 +101,7 @@ function App() {
 
   if (link) return <EmailLink type={link[1] as 'verify' | 'reset' | 'email'} token={link[2]} onDone={closeLink} />;
 
-  if (user) {
-    const role = user.needsTwoFactor ? 'CUSTOMER' : user.role;
-    return (
-      <main>
-        <h1>{brand.name}</h1>
-        <p>
-          {user.email} ({user.role})
-        </p>
-        <button onClick={logout}>Sign out on all devices</button>
-        {error && <p role="alert">{error}</p>}
-        {user.needsTwoFactor && (
-          <p>
-            Admin features are locked until you <a href="#two-factor">turn on two-factor login</a>.
-          </p>
-        )}
-        {/* The key reloads both lists when the role changes */}
-        <Items key={`items-${role}`} canEdit={role !== 'CUSTOMER'} />
-        <Orders key={`orders-${role}`} isStaff={role !== 'CUSTOMER'} />
-        {role === 'CUSTOMER' ? <Contact /> : <Messages />}
-        {role === 'ADMIN' && <Users myEmail={user.email} />}
-        {role === 'ADMIN' && <AuditLog />}
-        <h2>Account settings</h2>
-        <Password />
-        <Account twoFactor={user.twoFactor} onTwoFactorChange={loadUser} />
-      </main>
-    );
-  }
+  if (user) return <Dashboard user={user} error={error} onSignOut={logout} reloadUser={loadUser} />;
 
   return (
     <main>
