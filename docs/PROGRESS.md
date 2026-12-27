@@ -55,11 +55,13 @@ Claude's recommendations, used with the owner's permission (restaurant to confir
 - Arabic name «تشكن طراد». Arabic only, no English for now.
 - Customers order on the site. Both branches share one staff order list.
 - Payment: cash or Whish, both paid on delivery.
-- Delivery fee by area. Areas and fees: [PLACEHOLDER].
+- Delivery fee by area. Area (from the owner): العباسية and places near it. Names of the nearby places and fees: [PLACEHOLDER].
 - Items without a price are shown but cannot be ordered.
 - Real phone photos. Until they arrive, design without photos.
 - Colors: black and yellow, like the menu.
 - Extras (part 5): categories, hide item, page tags, faster files.
+
+Juices (from the menu): كوكتيل، منجا، ليمون، جزر، تفاح، ليموناضه. Show them as their own category. Sizes, prices and ingredients: [PLACEHOLDER].
 
 For task 05: the template has CASH and TRANSFER, and a transfer order must be paid before delivery. Whish on delivery should not use TRANSFER as it is. Add it as a method that works like cash.
 
