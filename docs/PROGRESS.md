@@ -44,6 +44,9 @@ Numbers 24 to 27 (effects, video, 3D) are version 2. Add them only when the owne
 
 ## Answers from the owner
 
+- Opening hours: "from 8 to 12" (AM or PM of 12 and both branches not yet confirmed).
+- Real client: the website is made at their request.
+
 ## Decisions and reasons
 
 - Claude: master prompt is `docs/MASTER-PROMPT.md` (the v2 text). The older version is not used: it forces video and 3D.
