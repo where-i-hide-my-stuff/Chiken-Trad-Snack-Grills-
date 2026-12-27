@@ -1,6 +1,6 @@
 # Task 03: customer, pages and home page text
 
-The site is in Arabic, right to left. Prices assume thousands of L.L. (restaurant to confirm).
+The site is in Arabic, right to left. Main currency: L.L.; menu 700 means 700,000. US dollars are also taken.
 
 ## Customer (assumption, not yet confirmed by the owner)
 
@@ -17,7 +17,7 @@ The site is in Arabic, right to left. Prices assume thousands of L.L. (restauran
 | الرئيسية | Say what is sold and start an order | See below |
 | المنيو | Choose and add to the cart | Categories: مشاوي، فروج، سندويش ووجبات، شاورما، برجر، وجبات، بيتزا، كريب، عصير، مشروبات |
 | السلة | Check the order | Lines, quantities, total, changed or missing items |
-| إتمام الطلب | Send the order | Name, phone, address, note, cash or Whish, delivery fee, total |
+| إتمام الطلب | Send the order | Delivery or pickup; name, phone, address (delivery only), note, cash or Whish, L.L. or dollars, delivery fee (delivery only), total |
 | حسابي | Sign in and follow orders | Sign in, create account, my orders, settings |
 | تواصل معنا | Reach a branch | Both branches, call buttons, hours, form |
 | من نحن | Who cooks the food | Only after the owner gives the story |
@@ -31,7 +31,7 @@ Headline and design direction are task 04.
 
 ### First screen
 - Headline: [TASK 04]
-- Line: مشاوي وفروج وشاورما وسندويش، دليفري بالعباسية وجوارها.
+- Line: مشاوي وفروج وشاورما وسندويش، دليفري بالعباسية وجوارها، أو استلام من الفرع.
 - Button: اطلب هلّق
 - Small line: من 8 الصبح لـ 12 بالليل
 
@@ -48,13 +48,13 @@ Headline and design direction are task 04.
 
 ### كيف تطلب
 1. اختار أكلك وضيفه عالسلة.
-2. اكتب اسمك ورقمك وعنوانك. بتحتاج حساب لتبعت الطلب.
-3. ادفع كاش أو Whish وقت الاستلام.
+2. اختار دليفري أو استلام، واكتب اسمك ورقمك. العنوان بس للدليفري. بتحتاج حساب.
+3. ادفع كاش أو Whish وقت الاستلام، بالليرة أو بالدولار.
 
 ### قبل ما تطلب
 - **بتوصّلوا لعندي؟** منوصّل عالعباسية وجوارها. [PLACEHOLDER: أسماء المناطق]
-- **قدّيش التوصيل؟** [PLACEHOLDER: أجرة التوصيل] · [PLACEHOLDER: وقت التوصيل]
-- **كيف بدفع؟** كاش أو Whish، وقت ما يوصلك الطلب.
+- **قدّيش التوصيل؟** [PLACEHOLDER: أجرة التوصيل] · [PLACEHOLDER: وقت التوصيل]. الاستلام من الفرع بلا أجرة توصيل.
+- **كيف بدفع؟** كاش أو Whish وقت الاستلام، بالليرة أو بالدولار. [PLACEHOLDER: سعر الصرف]
 
 ### فروعنا
 - معركة، الشارع العام: 70/937613 · 03/038454
@@ -68,4 +68,4 @@ Headline and design direction are task 04.
 Proof (years open, numbers, reviews with permission). The three real doubts may replace the ones above.
 
 ## Still needed
-Delivery places, fees and time; refund and cancellation rules; contact email; domain, host and email service; missing prices; real photos.
+Delivery places, fees and time; refund and cancellation rules; contact email; domain, host and email service; missing prices; dollar exchange rate; real photos.
