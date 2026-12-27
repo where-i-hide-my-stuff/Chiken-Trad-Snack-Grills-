@@ -17,7 +17,7 @@ The site is in Arabic, right to left. Main currency: L.L.; menu 700 means 700,00
 | الرئيسية | Say what is sold and start an order | See below |
 | المنيو | Choose and add to the cart | Categories: مشاوي، فروج، سندويش ووجبات، شاورما، برجر، وجبات، بيتزا، كريب، عصير، مشروبات |
 | السلة | Check the order | Lines, quantities, total, changed or missing items |
-| إتمام الطلب | Send the order | Delivery or pickup; name, phone, address (delivery only), note, cash or Whish, L.L. or dollars, delivery fee (delivery only), total |
+| إتمام الطلب | Send the order | Delivery or pickup; name, phone, address (delivery only), note, cash or Whish, L.L. or dollars, delivery fee (delivery only), total; then send the saved order on WhatsApp |
 | حسابي | Sign in and follow orders | Sign in, create account, my orders, settings |
 | تواصل معنا | Reach a branch | Both branches, call buttons, hours, form |
 | من نحن | Who cooks the food | Only after the owner gives the story |
@@ -49,7 +49,8 @@ Headline and design direction are task 04.
 ### كيف تطلب
 1. اختار أكلك وضيفه عالسلة.
 2. اختار دليفري أو استلام، واكتب اسمك ورقمك. العنوان بس للدليفري. بتحتاج حساب.
-3. ادفع كاش أو Whish وقت الاستلام، بالليرة أو بالدولار.
+3. اكبس «ابعت الطلب عالواتساب»، وبعدين ابعت الرسالة. المطعم بيرد عليك هونيك.
+4. ادفع كاش أو Whish وقت الاستلام، بالليرة أو بالدولار.
 
 ### قبل ما تطلب
 - **بتوصّلوا لعندي؟** منوصّل عالعباسية وجوارها. [PLACEHOLDER: أسماء المناطق]
