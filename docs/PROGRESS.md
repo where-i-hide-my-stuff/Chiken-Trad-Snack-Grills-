@@ -50,8 +50,16 @@ From the owner (014):
 - The site is in Arabic.
 - Payment: they also take Whish on delivery.
 
+Added by the owner:
+- Main currency: Lebanese lira (confirmed). They also take US dollars, in cash and by Whish.
+- Delivery or pickup. A delivery order's total includes the delivery fee; pickup has none.
+- Dollar exchange rate: [PLACEHOLDER: the restaurant's rate].
+- The repository stays public for now (owner's decision). This replaces the private-repository step in the master prompt. Do not raise it again.
+
+For task 05: pickup (no address, no fee) and showing the total in dollars are new backend and screen work.
+
 Claude's recommendations, used with the owner's permission (restaurant to confirm):
-- Prices in L.L.; menu 700 means 700,000.
+- Menu 700 means 700,000.
 - Arabic name «تشكن طراد». Arabic only, no English for now.
 - Customers order on the site. Both branches share one staff order list.
 - Payment: cash or Whish, both paid on delivery.
