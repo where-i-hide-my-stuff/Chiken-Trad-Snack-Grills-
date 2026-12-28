@@ -36,3 +36,10 @@ The menu writes short numbers (700); posters also write 1,100,000. Likely thousa
 
 ## Answers
 See `docs/PROGRESS.md`. Some poster pictures look generated or heavily edited: use real photos.
+
+## Instagram (link from 014, 28 Dec 2026)
+
+- https://www.instagram.com/chicken_trad/ (@chicken_trad). Link it from the footer and the contact page.
+- Name shown there: «تشيكن طراد». Printed material also has «تشكن طراد» and «تشيكن تريد», so the restaurant must confirm one.
+- Logo there: rooster, "Chicken Trad, Snacks & grills, 70/937 613". A clean logo file is still needed.
+- Highlights include pizza and a chocolate dessert. These are possible photos: get the original files and permission from the restaurant first.
