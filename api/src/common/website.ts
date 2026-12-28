@@ -1,5 +1,5 @@
 import express from 'express';
-import type { Express, NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
@@ -9,7 +9,7 @@ const TEXT = new Set(['.css', '.html', '.js', '.json', '.map', '.svg', '.txt', '
 const cacheFor = (path: string) => (path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
 
 /** Serves the built frontend. Text files are compressed once, when the server starts. */
-export function serveWebsite(app: Pick<Express, 'use'>, dist: string) {
+export function serveWebsite(app: { use(handler: RequestHandler): unknown }, dist: string) {
   const files = new Map(
     readdirSync(dist, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile() && TEXT.has(extname(entry.name)))
