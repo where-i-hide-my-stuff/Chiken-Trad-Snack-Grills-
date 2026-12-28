@@ -23,6 +23,7 @@ import { ErrorFilter } from './common/error.filter';
 import { ItemsModule } from './items/items.module';
 import { OrdersModule } from './orders/orders.module';
 import { requestLog } from './common/request-log';
+import { serveWebsite } from './common/website';
 import { wholeNumber } from './common/settings';
 import { UsersModule } from './users/users.module';
 
@@ -71,6 +72,11 @@ export async function createApp() {
   app.setGlobalPrefix('api/v1');
   app.use(requestLog);
   app.use(helmet());
+  // API answers can be personal, so nothing may keep them unless a route says otherwise
+  app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   // CSRF defense: changes must be JSON and, when a browser sends Origin, come from our site
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
@@ -87,7 +93,9 @@ export async function createApp() {
   app.use(useRequestLanguage);
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new ErrorFilter());
-  if (!development) serveWebsite(app);
+  // In production the API also serves the built frontend (web/dist)
+  const dist = join(__dirname, '../../web/dist');
+  if (!development && existsSync(dist)) serveWebsite(app, dist);
   // The API documentation is for developers, so it is off in production
   if (development) serveDocs(app);
   app.enableShutdownHooks();
@@ -107,16 +115,5 @@ function serveDocs(app: NestExpressApplication) {
         return request;
       },
     },
-  });
-}
-
-// In production the API also serves the built frontend (web/dist)
-function serveWebsite(app: NestExpressApplication) {
-  const dist = join(__dirname, '../../web/dist');
-  if (!existsSync(dist)) return;
-  app.useStaticAssets(dist);
-  app.use((req: Request, res: Response, next: NextFunction) => {
-    if (req.method !== 'GET' || /^\/api(\/|$)/i.test(req.path) || !req.accepts('html')) return next();
-    res.sendFile(join(dist, 'index.html'));
   });
 }

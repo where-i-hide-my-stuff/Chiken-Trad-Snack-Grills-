@@ -29,7 +29,7 @@ try {
   run('npx prisma generate');
   run('npx prisma migrate deploy');
   run('npx tsc');
-  run('node --test test/api.test.js test/unit.test.js');
+  run('node --test test/api.test.js test/unit.test.js test/website.test.js');
 } catch {
   process.exit(1);
 }
