@@ -26,11 +26,11 @@ None new. Font files and their license are added to the project at task 15.
 ## Task 07 (order steps): proposal
 Skip it. The current statuses are enough. Task 08 would then need only 06.
 
-## Questions for the owner
-1. Skip task 07? Recommended: yes.
-2. Keep sign-in to order, as the template does? Recommended: yes for version 1. It needs a working email service.
-3. Round dollar totals to 2 decimals? Recommended: yes.
-4. Refuse orders when closed? Recommended: yes.
+## Decided (owner 014 approved with "do plan 5 ok"; taken as yes to all)
+1. Skip task 07. Task 08 needs only 06.
+2. Customers sign in to order. An email service is needed.
+3. Dollar totals are rounded to 2 decimals.
+4. Orders are refused while the restaurant is closed.
 
 ## Missing
 Delivery places and fees, dollar rate, missing prices, whether معركة also delivers.

@@ -12,8 +12,8 @@ Only tasks 01 to 05 may edit this file. They run one after another.
 | 04 | Headlines and two design directions | 03 |
 | 05 | Still opening, backend changes and packages (OWNER OK) | 04 |
 | 06 | Item description, category, hidden, languages | 05 |
-| 07 | Order steps | 06 |
-| 08 | Delivery cost | 07 |
+| 07 | Order steps (skipped by owner) | 06 |
+| 08 | Delivery cost | 06 |
 | 09 | Page tags, sitemap and 404 from the server | 06 |
 | 10 | Faster files | 05 |
 | 11 | Router and items page | 08 |
