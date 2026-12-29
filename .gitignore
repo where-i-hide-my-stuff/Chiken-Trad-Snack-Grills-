@@ -3,3 +3,5 @@ dist
 .env
 api/generated
 backups
+.wrangler
+.dev.vars
