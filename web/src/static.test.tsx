@@ -16,15 +16,20 @@ afterEach(() => {
   localStorage.clear();
 });
 
-test('the test version adds up the real menu without a server, and the cart says whom to call', async () => {
+test('the test version adds up the real menu without a server, and the cart writes the WhatsApp message', async () => {
   open('/menu');
   fireEvent.click(await screen.findByRole('button', { name: /ضيف فروج عالفحم/ }));
   expect(screen.queryByText('سفن أب')).toBeNull();
   cleanup();
   open('/cart');
-  await screen.findByText(/نسخة تجريبية/);
+  const send = await screen.findByRole('link', { name: /واتساب/ });
+  const link = new URL(send.getAttribute('href')!);
+  expect(link.origin + link.pathname).toBe('https://wa.me/96170769793');
+  expect(link.searchParams.get('text')).toBe(
+    'مرحبا تشكن طراد، بدي أطلب:\n1 × فروج عالفحم: 1,100,000 ل.ل\nالمجموع بلا توصيل: 1,100,000 ل.ل',
+  );
   expect(document.querySelector('.ticket .total strong')?.textContent).toBe('1,100,000 ل.ل');
-  expect(document.querySelector('.ticket a[href="tel:+96181606280"]')).toBeTruthy();
+  expect(document.querySelector('.ticket a[href^="tel:"]')).toBeNull();
   expect(screen.queryByRole('button', { name: /كمّل/ })).toBeNull();
   expect(online).not.toHaveBeenCalled();
 });

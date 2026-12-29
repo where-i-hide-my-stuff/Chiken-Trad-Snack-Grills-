@@ -3,7 +3,8 @@
 ## Test version (free, used now)
 
 Like the Oriental Patisserie site: only the pages and the menu file `api/starter-menu/menu.json`. No server, database,
-accounts, staff screens or online orders. The cart adds up, and the customer calls the branch.
+accounts, staff screens or online orders. The cart adds up, and the customer sends the order by WhatsApp to `testWhatsapp` in
+`web/src/brand.ts`. **That number is temporary: put the restaurant's number before customers use the site.**
 
 Cloudflare: import this repository, build command `npm run build`, deploy command `npx wrangler deploy`. No settings.
 Every push to `main` updates it. It is hidden from Google (`noindex` in `web/vite.config.ts`).

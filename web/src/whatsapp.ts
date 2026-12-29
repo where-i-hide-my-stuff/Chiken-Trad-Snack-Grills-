@@ -1,5 +1,5 @@
 import { branches, brand } from './brand';
-import type { Order, Shop } from './menu';
+import { fullName, type Item, type Order, type Shop } from './menu';
 import { dollars, money } from './money';
 
 const payment = { CASH: 'كاش', WHISH: 'Whish', TRANSFER: 'تحويل' };
@@ -27,6 +27,15 @@ export function orderMessage(order: Order) {
     order.note && `ملاحظة: ${order.note}`,
   ];
   return rows.filter(Boolean).join('\n');
+}
+
+/** For the test version, where the order exists only in this message */
+export function cartMessage(lines: { item: Item; quantity: number }[], subtotal: number) {
+  return [
+    `مرحبا ${brand.name}، بدي أطلب:`,
+    ...lines.map(({ item, quantity }) => `${quantity} × ${fullName(item)}: ${money(item.priceCents! * quantity)}`),
+    `المجموع بلا توصيل: ${money(subtotal)}`,
+  ].join('\n');
 }
 
 export const whatsappLink = (number: string, text: string) =>

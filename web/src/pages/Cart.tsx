@@ -1,4 +1,4 @@
-import { branches } from '../brand';
+import { testWhatsapp } from '../brand';
 import { fullName } from '../menu';
 import { amount, money } from '../money';
 import { go, Link, useHeading } from '../router';
@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { Cell } from '../ui/Cell';
 import { OpenNow } from '../ui/OpenNow';
 import { Rooster } from '../ui/Rooster';
+import { cartMessage, whatsappLink } from '../whatsapp';
 
 export function Cart() {
   const heading = useHeading('السلة');
@@ -65,7 +66,7 @@ export function Cart() {
               </p>
               <OpenNow />
               {import.meta.env.MODE === 'static' ? (
-                <Call />
+                <Send />
               ) : (
                 <button
                   type="button"
@@ -89,16 +90,20 @@ export function Cart() {
   );
 }
 
-/** The test version cannot take orders, so the customer reads the ticket to the branch */
-function Call() {
+/** The test version saves no orders: WhatsApp opens with the order written, and the customer presses send there */
+function Send() {
+  const { lines, subtotal } = useStore();
   return (
     <>
-      <p>هالنسخة تجريبية وما بتبعت طلبات. دق عالفرع وقلنا شو بالسلة:</p>
-      {Object.values(branches).map((branch) => (
-        <a key={branch.name} className="button wide" href={`tel:${branch.phones[0].call}`}>
-          {branch.name} <bdi>{branch.phones[0].shown}</bdi>
-        </a>
-      ))}
+      <a
+        className="button wide"
+        href={whatsappLink(testWhatsapp, cartMessage(lines, subtotal))}
+        target="_blank"
+        rel="noreferrer"
+      >
+        ابعت الطلب عالواتساب
+      </a>
+      <p className="hint">بيفتح واتساب والطلب مكتوب. اكبس إرسال هونيك ليوصلنا.</p>
     </>
   );
 }

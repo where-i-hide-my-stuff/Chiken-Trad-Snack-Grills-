@@ -81,7 +81,7 @@ export function Home() {
                 {shop?.areas.length ? (
                   <Fees />
                 ) : import.meta.env.MODE === 'static' ? (
-                  'اسأل عن الأجرة لما تدق.'
+                  'منقلك الأجرة عالواتساب.'
                 ) : (
                   'بتبين الأجرة قبل ما تبعت الطلب.'
                 )}{' '}

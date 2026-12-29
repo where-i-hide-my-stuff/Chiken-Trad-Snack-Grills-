@@ -5,6 +5,9 @@ export const brand = {
   currency: 'LBP',
 };
 
+// TEMPORARY: orders of the test version go here. Change it to the restaurant's number before customers use the site
+export const testWhatsapp = '96170769793';
+
 export const instagram = 'https://www.instagram.com/chicken_trad/';
 
 // Printed on the menu. "call" is what the phone dials
