@@ -1,22 +1,47 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Category } from '@prisma/client';
+import { Type } from 'class-transformer';
+import { IsBase64, IsBoolean, IsIn, IsInt, IsOptional, Max, MaxLength, Min } from 'class-validator';
 import { maxPriceCents } from '../common/money';
-import { IsBase64, IsInt, IsString, Max, MaxLength, Min, MinLength, NotContains } from 'class-validator';
+import { Text } from '../common/text';
 
 export class ItemInput {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  @NotContains('\u0000') // PostgreSQL cannot store it
+  @Text(1, 100)
   @ApiProperty()
   name: string;
 
+  // null: shown without a price, and it cannot be ordered
+  @IsOptional()
   @IsInt()
   @Min(0)
   @Max(maxPriceCents, { message: 'The price is too high' })
-  @ApiProperty()
-  priceCents: number;
+  @ApiProperty({ nullable: true })
+  priceCents: number | null;
+
+  @IsOptional()
+  @Text(0, 40)
+  @ApiPropertyOptional()
+  size?: string;
+
+  @IsOptional()
+  @Text(0, 500)
+  @ApiPropertyOptional()
+  description?: string;
+
+  @IsOptional()
+  @IsIn(Object.values(Category))
+  @ApiPropertyOptional({ enum: Category })
+  category?: Category;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiPropertyOptional()
+  hidden?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiPropertyOptional()
+  featured?: boolean;
 }
 
 export class ItemEdit extends ItemInput {

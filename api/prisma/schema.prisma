@@ -13,32 +13,93 @@ enum Role {
 }
 
 model Item {
-  orderLines OrderLine[]
-  image      ItemImage?
-  id         Int      @id @default(autoincrement())
-  name       String
-  priceCents BigInt
-  version    Int      @default(0)
-  createdAt  DateTime @default(now())
+  orderLines  OrderLine[]
+  image       ItemImage?
+  id          Int         @id @default(autoincrement())
+  name        String
+  // One choice of the same dish, for example "سندويش" and "وجبة". Each choice is its own item
+  size        String?
+  description String?
+  category    Category    @default(OTHER)
+  // Empty: shown on the menu, but it cannot be ordered yet
+  priceCents  BigInt?
+  // Only staff see hidden items
+  hidden      Boolean     @default(false)
+  // Shown on the home page
+  featured    Boolean     @default(false)
+  version     Int         @default(0)
+  createdAt   DateTime    @default(now())
+
+  @@index([category, id])
+}
+
+// In the order of the printed menu
+enum Category {
+  GRILLS
+  CHICKEN
+  SANDWICHES
+  SHAWARMA
+  BURGERS
+  MEALS
+  PIZZA
+  CREPE
+  JUICE
+  DRINKS
+  OTHER
+}
+
+enum Fulfilment {
+  DELIVERY
+  PICKUP
+}
+
+enum Branch {
+  MAARAKEH
+  ABBASIYEH
+}
+
+enum Currency {
+  LBP
+  USD
+}
+
+// Places the restaurant delivers to
+model DeliveryArea {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  feeCents BigInt
+}
+
+// One row. The admin changes it without new code
+model ShopSettings {
+  id                Int     @id @default(1)
+  // Pounds for one dollar. Empty: paying in dollars is not offered
+  usdRate           Int?
+  // Whole hours in Lebanon. 24 is midnight; closing before opening means after midnight
+  opensAt           Int     @default(8)
+  closesAt          Int     @default(24)
+  // Digits only, with the country code, as wa.me needs them
+  whatsappMaarakeh  String?
+  whatsappAbbasiyeh String?
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  role      Role     @default(CUSTOMER)
-  tokenVersion Int @default(0)
-  disabled Boolean @default(false)
-  emailVerified Boolean @default(false)
-  totpSecret String?
-  totpEnabled Boolean @default(false)
-  failedLogins Int @default(0)
-  lockedUntil DateTime?
-  totpLastStep Int @default(0)
-  backupCodes String[] @default([])
-  tokens AuthToken[]
-  orders Order[]
-  createdAt DateTime @default(now())
+  id            Int         @id @default(autoincrement())
+  email         String      @unique
+  password      String
+  role          Role        @default(CUSTOMER)
+  tokenVersion  Int         @default(0)
+  disabled      Boolean     @default(false)
+  emailVerified Boolean     @default(false)
+  totpSecret    String?
+  totpEnabled   Boolean     @default(false)
+  failedLogins  Int         @default(0)
+  lockedUntil   DateTime?
+  totpLastStep  Int         @default(0)
+  backupCodes   String[]    @default([])
+  tokens        AuthToken[]
+  orders        Order[]
+  createdAt     DateTime    @default(now())
 }
 
 enum TokenType {
@@ -68,21 +129,31 @@ enum OrderStatus {
 }
 
 model Order {
-  id         Int         @id @default(autoincrement())
-  userId     Int
-  user       User        @relation(fields: [userId], references: [id])
-  status     OrderStatus @default(NEW)
-  totalCents BigInt
+  id               Int           @id @default(autoincrement())
+  userId           Int
+  user             User          @relation(fields: [userId], references: [id])
+  status           OrderStatus   @default(NEW)
+  totalCents       BigInt
   // Sent by the client, so a repeated request cannot create a second order
-  requestId  String?
+  requestId        String?
   paymentMethod    PaymentMethod @default(CASH)
   paymentReference String?
   customerName     String?
   phone            String?
   address          String?
   note             String?
-  createdAt  DateTime    @default(now())
-  lines      OrderLine[]
+  fulfilment       Fulfilment    @default(DELIVERY)
+  // The branch for a pickup
+  branch           Branch?
+  // Copied from the area, so old orders do not change when the fee does. Included in totalCents
+  areaName         String?
+  deliveryFeeCents BigInt        @default(0)
+  // What the customer pays with. For dollars, the rate and total of that moment are kept
+  currency         Currency      @default(LBP)
+  usdRate          Int?
+  totalUsdCents    BigInt?
+  createdAt        DateTime      @default(now())
+  lines            OrderLine[]
 
   @@unique([userId, requestId])
   @@index([userId])
@@ -127,6 +198,8 @@ model Email {
 enum PaymentMethod {
   CASH
   TRANSFER
+  // Whish on delivery or pickup: works like cash
+  WHISH
 }
 
 // Kept in the database, so pictures are part of every backup and work on any host

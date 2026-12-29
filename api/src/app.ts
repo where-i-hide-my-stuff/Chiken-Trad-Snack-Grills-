@@ -25,6 +25,8 @@ import { OrdersModule } from './orders/orders.module';
 import { requestLog } from './common/request-log';
 import { serveWebsite } from './common/website';
 import { wholeNumber } from './common/settings';
+import { PagesService } from './pages/pages.service';
+import { ShopModule } from './shop/shop.module';
 import { UsersModule } from './users/users.module';
 
 const development = process.env.NODE_ENV === 'development';
@@ -58,10 +60,11 @@ class HealthController {
     // Add new feature modules here
     ItemsModule,
     OrdersModule,
+    ShopModule,
     ContactModule,
   ],
   controllers: [HealthController],
-  providers: [CleanupService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [CleanupService, PagesService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 class AppModule {}
 
@@ -95,7 +98,7 @@ export async function createApp() {
   app.useGlobalFilters(new ErrorFilter());
   // In production the API also serves the built frontend (web/dist)
   const dist = join(__dirname, '../../web/dist');
-  if (!development && existsSync(dist)) serveWebsite(app, dist);
+  if (!development && existsSync(dist)) serveWebsite(app, dist, app.get(PagesService));
   // The API documentation is for developers, so it is off in production
   if (development) serveDocs(app);
   app.enableShutdownHooks();

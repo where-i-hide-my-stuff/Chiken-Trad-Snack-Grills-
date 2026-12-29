@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { OrderStatus, PaymentMethod } from '@prisma/client';
+import { Branch, Currency, Fulfilment, OrderStatus, PaymentMethod } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -12,6 +12,7 @@ import {
   Matches,
   Max,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Text } from '../common/text';
@@ -64,9 +65,40 @@ export class OrderInput {
   @ApiProperty()
   phone: string;
 
+  @IsIn(Object.values(Fulfilment))
+  @ApiProperty({ enum: Fulfilment })
+  fulfilment: Fulfilment;
+
+  // Only for a delivery. The service refuses them for a pickup
+  @ValidateIf((order: OrderInput) => order.fulfilment !== 'PICKUP' || order.address !== undefined)
   @Text(1, 300)
+  @ApiPropertyOptional()
+  address?: string;
+
+  @ValidateIf((order: OrderInput) => order.fulfilment !== 'PICKUP' || order.areaId !== undefined)
+  @IsInt()
+  @Min(1)
+  @Max(2147483647)
+  @ApiPropertyOptional()
+  areaId?: number;
+
+  // Only for a pickup
+  @ValidateIf((order: OrderInput) => order.fulfilment === 'PICKUP' || order.branch !== undefined)
+  @IsIn(Object.values(Branch))
+  @ApiPropertyOptional({ enum: Branch })
+  branch?: Branch;
+
+  @IsIn(Object.values(Currency))
+  @ApiProperty({ enum: Currency })
+  currency: Currency;
+
+  // The total the customer saw. The server never uses it as the price: it only refuses the order
+  // when the real total is different, so nobody pays more than they agreed to
+  @IsInt()
+  @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
   @ApiProperty()
-  address: string;
+  expectedTotalCents: number;
 
   @IsOptional()
   @Text(0, 500)

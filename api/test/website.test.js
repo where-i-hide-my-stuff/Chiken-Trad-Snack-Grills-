@@ -16,7 +16,14 @@ before(async () => {
   writeFileSync(join(dist, 'index.html'), '<!doctype html><title>t</title>');
   writeFileSync(join(dist, 'assets/app-abc123.js'), script);
   const app = express();
-  serveWebsite(app, dist);
+  serveWebsite(app, dist, {
+    page: async (path) =>
+      path === '/gone'
+        ? { status: 404, head: '<title>gone</title>' }
+        : { status: 200, head: `<title>t $& ${path}</title>` },
+    sitemap: async () => '<urlset></urlset>',
+    robots: () => 'User-agent: *',
+  });
   await new Promise((done) => (server = app.listen(0, '127.0.0.1', done)));
   url = `http://127.0.0.1:${server.address().port}`;
 });
@@ -40,8 +47,20 @@ test('index.html is always checked again, on any page address', async () => {
     const res = await fetch(url + path, { headers: { Accept: 'text/html' } });
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('cache-control'), 'no-cache');
-    assert.match(await res.text(), /<title>t<\/title>/);
+    assert.match(await res.text(), /<title>t \$& \/.*<\/title>/);
   }
+});
+
+test('an unknown page answers 404 with a page, and a missing file without one', async () => {
+  const headers = { Accept: 'text/html' };
+  const gone = await fetch(`${url}/gone`, { headers });
+  assert.equal(gone.status, 404);
+  assert.match(await gone.text(), /<title>gone/);
+  const file = await fetch(`${url}/assets/old-123.js`, { headers: { Accept: '*/*' } });
+  assert.equal(file.status, 404);
+  assert.doesNotMatch(await file.text(), /<title>gone/);
+  assert.match(await (await fetch(`${url}/sitemap.xml`)).text(), /urlset/);
+  assert.match(await (await fetch(`${url}/robots.txt`)).text(), /User-agent/);
 });
 
 test('a missing API address is not answered with the page', async () => {

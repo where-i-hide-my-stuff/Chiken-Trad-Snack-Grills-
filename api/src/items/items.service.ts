@@ -17,10 +17,12 @@ const present = <T extends { image: { updatedAt: Date } | null }>({ image, ...it
 export class ItemsService {
   constructor(private db: PrismaService) {}
 
-  async list({ page, limit }: Page) {
+  // Visitors never receive hidden items: not in the list, by id or as a picture
+  async list({ page, limit }: Page, all = false) {
     // Read one extra row to know whether there is a next page
     const rows = await this.db.item.findMany({
-      orderBy: { id: 'asc' },
+      where: all ? {} : { hidden: false },
+      orderBy: [{ category: 'asc' }, { id: 'asc' }],
       skip: (page - 1) * limit,
       take: limit + 1,
       include: withImage,
@@ -29,13 +31,15 @@ export class ItemsService {
   }
 
   async get(id: number) {
-    const item = await this.db.item.findUnique({ where: { id }, include: withImage });
+    const item = await this.db.item.findUnique({ where: { id, hidden: false }, include: withImage });
     if (!item) throw new NotFoundException();
     return present(item);
   }
 
-  async image(id: number) {
-    const image = await this.db.itemImage.findUnique({ where: { itemId: id } });
+  async image(id: number, all = false) {
+    const image = await this.db.itemImage.findFirst({
+      where: { itemId: id, ...(all ? {} : { item: { hidden: false } }) },
+    });
     if (!image) throw new NotFoundException();
     return image;
   }

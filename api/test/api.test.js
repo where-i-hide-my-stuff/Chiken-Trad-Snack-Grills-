@@ -210,15 +210,30 @@ test('expired links are refused', async () => {
   assert.equal((await call('auth/reset', { body })).status, 400);
 });
 
-const delivery = { paymentMethod: 'CASH', customerName: 'Anna', phone: '+961 70 000 000', address: 'Main street 1' };
+// An order to an area without a fee
+const delivery = {
+  paymentMethod: 'CASH',
+  customerName: 'Anna',
+  phone: '+961 70 000 000',
+  address: 'Main street 1',
+  fulfilment: 'DELIVERY',
+  currency: 'LBP',
+};
+let freeArea;
+async function deliveryTo(total) {
+  // Open all day, so the tests also pass at night
+  await db().shopSettings.update({ where: { id: 1 }, data: { opensAt: 0, closesAt: 24 } });
+  freeArea ??= await db().deliveryArea.create({ data: { name: `Free ${Date.now()}`, feeCents: 0 } });
+  return { ...delivery, areaId: freeArea.id, expectedTotalCents: total };
+}
 
 test('orders: owners only, server prices, all or nothing', async () => {
   const anna = await makeUser('anna', 'CUSTOMER');
   const ben = await makeUser('ben', 'CUSTOMER');
   const staff = await makeUser('clerk', 'STAFF');
   const item = await db().item.create({ data: { name: 'Cake', priceCents: 400 } });
-  const order = (lines, cookie = anna.cookie, requestId = require('node:crypto').randomUUID()) =>
-    call('orders', { cookie, body: { ...delivery, lines, requestId } });
+  const order = async (lines, cookie = anna.cookie, requestId = require('node:crypto').randomUUID()) =>
+    call('orders', { cookie, body: { ...(await deliveryTo(1200)), lines, requestId } });
 
   assert.equal((await order([])).status, 400);
   assert.equal((await order([{ itemId: item.id, quantity: 1, priceCents: 1 }])).status, 400);
@@ -269,8 +284,9 @@ test('a repeated order request creates one order, also when sent at the same mom
   const me = await makeUser('twice', 'CUSTOMER');
   const item = await db().item.create({ data: { name: 'Pie', priceCents: 100 } });
   const requestId = require('node:crypto').randomUUID();
+  const base = await deliveryTo(100);
   const send = (quantity) =>
-    call('orders', { cookie: me.cookie, body: { ...delivery, requestId, lines: [{ itemId: item.id, quantity }] } });
+    call('orders', { cookie: me.cookie, body: { ...base, requestId, lines: [{ itemId: item.id, quantity }] } });
   const ids = await Promise.all([send(1), send(1), send(1)].map(async (res) => (await (await res).json()).id));
   assert.equal(new Set(ids).size, 1);
   assert.equal((await (await send(1)).json()).id, ids[0]);
@@ -283,7 +299,7 @@ test('customers cancel only their own new orders; large totals work', async () =
   const other = await makeUser('other', 'CUSTOMER');
   const item = await db().item.create({ data: { name: 'Car', priceCents: 900_000_000_000 } });
   const requestId = require('node:crypto').randomUUID();
-  const body = { ...delivery, requestId, lines: [{ itemId: item.id, quantity: 2 }] };
+  const body = { ...(await deliveryTo(1_800_000_000_000)), requestId, lines: [{ itemId: item.id, quantity: 2 }] };
   const order = await (await call('orders', { cookie: me.cookie, body })).json();
   assert.equal(order.totalCents, 1_800_000_000_000);
   const cancel = (cookie) => call(`orders/${order.id}/cancel`, { cookie, body: {} });
@@ -553,7 +569,7 @@ test('a device cookie holding an object is ignored', async () => {
 });
 
 test('an item version that is too large is refused as invalid input', async () => {
-  const staff = await makeUser('version', 'STAFF');
+  const staff = await makeUser('version', 'ADMIN');
   const item = await (await call('items', { cookie: staff.cookie, body: { name: 'V', priceCents: 1 } })).json();
   const body = { name: 'V', priceCents: 1, version: 9999999999 };
   assert.equal((await call(`items/${item.id}`, { method: 'PATCH', cookie: staff.cookie, body })).status, 400);
@@ -603,9 +619,10 @@ test('the site can see the two-factor state, turn it off, and gets readable erro
 test('orders keep delivery details, email both sides, and forget the person when the account is deleted', async () => {
   const me = await makeUser('buyer', 'CUSTOMER');
   const item = await db().item.create({ data: { name: 'Tea', priceCents: 150 } });
+  const base = await deliveryTo(300);
   const order = (extra, headers) => {
     const requestId = require('node:crypto').randomUUID();
-    const body = { ...delivery, requestId, lines: [{ itemId: item.id, quantity: 2 }], ...extra };
+    const body = { ...base, requestId, lines: [{ itemId: item.id, quantity: 2 }], ...extra };
     return call('orders', { cookie: me.cookie, body, headers });
   };
   for (const bad of [{ phone: 'call me' }, { address: '  ' }, { note: 'a\u0000b' }, { paymentMethod: 'CARD' }])
@@ -625,7 +642,7 @@ test('orders keep delivery details, email both sides, and forget the person when
   assert.equal(saved.note, 'Ring twice');
   assert.equal(saved.paymentReference, 'T-1');
   // The customer's email is in their language, the shop's is not
-  assert.match(mails.findLast((mail) => mail.to === me.email).text, /شكرًا.*\$3\.00/);
+  assert.match(mails.findLast((mail) => mail.to === me.email).text, /شكرًا.*3 ل\.ل/);
   assert.equal(mails.findLast((mail) => mail.to === 'shop@example.com').subject, `New order #${saved.id}`);
 
   // An open order blocks deletion
@@ -634,8 +651,8 @@ test('orders keep delivery details, email both sides, and forget the person when
   assert.equal((await call('auth/delete', { cookie: me.cookie, body: { password } })).status, 200);
   const left = await db().order.findUnique({ where: { id: saved.id } });
   assert.deepEqual(
-    [left.customerName, left.phone, left.address, left.note, left.paymentReference],
-    [null, null, null, null, null],
+    [left.customerName, left.phone, left.address, left.areaName, left.note, left.paymentReference],
+    [null, null, null, null, null, null],
   );
   assert.equal(left.totalCents, 300n);
 });
@@ -670,8 +687,8 @@ test('contact messages: anyone sends, staff read, robots are ignored', async () 
   assert.equal(await db().contactMessage.findUnique({ where: { id } }), null);
 });
 
-test('item pictures: staff only, real pictures only, up to 2 MB', async () => {
-  const staff = await makeUser('photos', 'STAFF');
+test('item pictures: admin only, real pictures only, up to 2 MB', async () => {
+  const staff = await makeUser('photos', 'ADMIN');
   const customer = await makeUser('looker', 'CUSTOMER');
   const item = await (await call('items', { cookie: staff.cookie, body: { name: 'Pic', priceCents: 1 } })).json();
   assert.equal(item.imageVersion, null);
@@ -710,7 +727,7 @@ test('item pictures: staff only, real pictures only, up to 2 MB', async () => {
 });
 
 test('visitors see items and pictures without signing in, and nothing more', async () => {
-  const staff = await makeUser('shopkeeper', 'STAFF');
+  const staff = await makeUser('shopkeeper', 'ADMIN');
   const body = { name: 'Window', priceCents: 700 };
   const item = await (await call('items', { cookie: staff.cookie, body })).json();
   const data = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(50, 7)]).toString('base64');
@@ -744,10 +761,13 @@ test('delivered: cash goes straight there, a transfer is paid first, and it is f
   const move = async (order, status, cookie = staff.cookie) =>
     (await call(`orders/${order.id}`, { cookie, body: { status }, method: 'PATCH' })).status;
 
-  const cash = await make('CASH');
-  assert.equal(await move(cash, 'DELIVERED', buyer.cookie), 403);
-  assert.equal(await move(cash, 'DELIVERED'), 200);
-  for (const status of ['PAID', 'CANCELLED', 'DELIVERED']) assert.equal(await move(cash, status), 409, status);
+  // Whish is paid at the door too
+  for (const method of ['CASH', 'WHISH']) {
+    const door = await make(method);
+    assert.equal(await move(door, 'DELIVERED', buyer.cookie), 403);
+    assert.equal(await move(door, 'DELIVERED'), 200);
+    for (const status of ['PAID', 'CANCELLED', 'DELIVERED']) assert.equal(await move(door, status), 409, status);
+  }
 
   const transfer = await make('TRANSFER');
   assert.equal(await move(transfer, 'DELIVERED'), 409);
@@ -773,4 +793,167 @@ test('deleting an account removes its contact messages only', async () => {
     left.map((message) => message.email),
     [other],
   );
+});
+
+test('menu: hidden items stay hidden, items without a price cannot be ordered, only the admin changes it', async () => {
+  const admin = await makeUser('chef', 'ADMIN');
+  const staff = await makeUser('waiter', 'STAFF');
+  const buyer = await makeUser('hungry', 'CUSTOMER');
+  const name = `Taouk ${Date.now()}`;
+  const make = async (extra) =>
+    (
+      await call('items', { cookie: admin.cookie, body: { name, priceCents: 500, category: 'GRILLS', ...extra } })
+    ).json();
+  assert.equal((await call('items', { cookie: staff.cookie, body: { name, priceCents: 1 } })).status, 403);
+  for (const bad of [
+    { category: 'SOUP' },
+    { size: 'x'.repeat(41) },
+    { description: 'x'.repeat(501) },
+    { hidden: 'no' },
+  ])
+    assert.equal((await call('items', { cookie: admin.cookie, body: { name, priceCents: 1, ...bad } })).status, 400);
+
+  const hidden = await make({ hidden: true });
+  const noPrice = await make({ priceCents: null });
+  const meal = await make({ size: 'Meal', description: 'With bread' });
+  const data = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(50, 7)]).toString('base64');
+  await call(`items/${hidden.id}/image`, { method: 'PUT', cookie: admin.cookie, body: { data } });
+
+  assert.equal((await call(`items/${hidden.id}`, { cookie: buyer.cookie })).status, 404);
+  assert.equal((await call(`items/${hidden.id}/image`)).status, 404);
+  assert.equal((await call(`items/${hidden.id}/image/preview`, { cookie: staff.cookie })).status, 403);
+  assert.equal((await call(`items/${hidden.id}/image/preview`, { cookie: admin.cookie })).status, 200);
+  const all = async (path, cookie) => {
+    const found = [];
+    for (let page = 1, more = true; more; page++) {
+      const part = await (await call(`${path}?limit=100&page=${page}`, { cookie })).json();
+      found.push(...part.items);
+      more = part.hasMore;
+    }
+    return found.filter((item) => item.name === name).map((item) => item.id);
+  };
+  assert.deepEqual(await all('items'), [noPrice.id, meal.id]);
+  assert.deepEqual(await all('items/all', admin.cookie), [hidden.id, noPrice.id, meal.id]);
+  assert.equal((await call('items/all', { cookie: buyer.cookie })).status, 403);
+
+  const base = await deliveryTo(500);
+  const order = (itemId) => {
+    const requestId = require('node:crypto').randomUUID();
+    return call('orders', { cookie: buyer.cookie, body: { ...base, requestId, lines: [{ itemId, quantity: 1 }] } });
+  };
+  assert.equal((await order(hidden.id)).status, 400);
+  assert.equal((await order(noPrice.id)).status, 400);
+  // The choice is written on the order, or the kitchen would not know it
+  assert.equal((await (await order(meal.id)).json()).lines[0].name, `${name} (Meal)`);
+});
+
+test('orders: delivery fee, pickup, dollars, opening hours and a price that changed', async () => {
+  const admin = await makeUser('owner', 'ADMIN');
+  const staff = await makeUser('phone', 'STAFF');
+  const buyer = await makeUser('guest', 'CUSTOMER');
+  const base = await deliveryTo(0);
+  const item = await db().item.create({ data: { name: 'Mix', priceCents: 190_000_000 } });
+  const send = (extra, requestId = require('node:crypto').randomUUID()) => {
+    const body = { ...base, requestId, lines: [{ itemId: item.id, quantity: 1 }], ...extra };
+    return call('orders', { cookie: buyer.cookie, body });
+  };
+
+  // Areas and settings: admin only, checked, in the audit log
+  const area = { name: `Near ${Date.now()}`, feeCents: 10_000_000 };
+  assert.equal((await call('shop/areas', { cookie: staff.cookie, body: area })).status, 403);
+  assert.equal((await call('shop/areas', { cookie: admin.cookie, body: { ...area, feeCents: -1 } })).status, 400);
+  const near = await (await call('shop/areas', { cookie: admin.cookie, body: area })).json();
+  assert.equal((await call('shop/areas', { cookie: admin.cookie, body: area })).status, 409);
+  const save = (extra, cookie = admin.cookie) => {
+    const body = { usdRate: null, opensAt: 0, closesAt: 24, whatsappMaarakeh: null, whatsappAbbasiyeh: null, ...extra };
+    return call('shop', { method: 'PUT', cookie, body });
+  };
+  assert.equal((await save({}, staff.cookie)).status, 403);
+  for (const bad of [{ usdRate: 0 }, { opensAt: 24 }, { opensAt: 5, closesAt: 5 }, { whatsappMaarakeh: '70/937613' }])
+    assert.equal((await save(bad)).status, 400, JSON.stringify(bad));
+
+  // Delivery: the server adds the fee and keeps a copy
+  const total = 200_000_000;
+  const sent = await send({ areaId: near.id, expectedTotalCents: total });
+  assert.equal(sent.status, 201);
+  const order = await sent.json();
+  assert.deepEqual([order.totalCents, order.deliveryFeeCents, order.areaName], [total, area.feeCents, area.name]);
+  await call(`shop/areas/${near.id}`, { method: 'PATCH', cookie: admin.cookie, body: { ...area, feeCents: 1 } });
+  const kept = await (await call(`orders/${order.id}`, { cookie: buyer.cookie })).json();
+  assert.equal(kept.deliveryFeeCents, area.feeCents);
+  // The fee is lower now: an order with the old total is refused, not saved with another price
+  assert.equal((await send({ areaId: near.id, expectedTotalCents: total })).status, 409);
+  assert.equal((await send({ areaId: 2147483647, expectedTotalCents: 190_000_000 })).status, 400);
+  assert.equal((await send({ areaId: undefined, expectedTotalCents: 190_000_000 })).status, 400);
+
+  // Pickup: a branch, no address and no fee
+  const pickup = { fulfilment: 'PICKUP', address: undefined, areaId: undefined, expectedTotalCents: 190_000_000 };
+  assert.equal((await send(pickup)).status, 400);
+  assert.equal((await send({ ...pickup, branch: 'BEIRUT' })).status, 400);
+  assert.equal((await send({ ...pickup, branch: 'MAARAKEH', areaId: near.id })).status, 400);
+  const requestId = require('node:crypto').randomUUID();
+  const taken = await (await send({ ...pickup, branch: 'MAARAKEH' }, requestId)).json();
+  assert.deepEqual([taken.branch, taken.deliveryFeeCents, taken.address], ['MAARAKEH', 0, null]);
+  // Another branch is another order
+  assert.equal((await send({ ...pickup, branch: 'ABBASIYEH' }, requestId)).status, 409);
+  assert.equal((await (await send({ ...pickup, branch: 'MAARAKEH' }, requestId)).json()).id, taken.id);
+
+  // Dollars: only with a rate, which stays on the order
+  const dollars = { ...pickup, branch: 'MAARAKEH', currency: 'USD', paymentMethod: 'WHISH' };
+  assert.equal((await send(dollars)).status, 400);
+  assert.equal((await save({ usdRate: 89_500 })).status, 200);
+  const paid = await (await send(dollars)).json();
+  assert.deepEqual([paid.usdRate, paid.totalUsdCents, paid.totalCents], [89_500, 2123, 190_000_000]);
+
+  // Closed: refused, but a repeated request still gets its answer
+  const hour = Number(
+    new Intl.DateTimeFormat('en', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Beirut' }).format(),
+  );
+  const later = (hour + 2) % 24;
+  await save({ opensAt: later, closesAt: later + 1 });
+  assert.equal((await (await call('shop')).json()).open, false);
+  assert.equal((await send({ ...pickup, branch: 'MAARAKEH' })).status, 409);
+  assert.equal((await send({ ...pickup, branch: 'MAARAKEH' }, requestId)).status, 201);
+  await save({});
+
+  assert.equal((await call(`shop/areas/${near.id}`, { method: 'DELETE', cookie: staff.cookie })).status, 403);
+  assert.equal((await call(`shop/areas/${near.id}`, { method: 'DELETE', cookie: admin.cookie })).status, 200);
+  assert.equal((await call(`shop/areas/${near.id}`, { method: 'DELETE', cookie: admin.cookie })).status, 404);
+  const actions = await db().auditLog.findMany({ where: { actorId: admin.id }, select: { action: true } });
+  for (const action of ['area.created', 'area.updated', 'area.deleted', 'shop.settings'])
+    assert.ok(
+      actions.some((entry) => entry.action === action),
+      action,
+    );
+});
+
+test('page tags: escaped names, 404 for missing pages, no hidden items in the sitemap', async () => {
+  const { PagesService } = require('../dist/pages/pages.service');
+  const evil = '"><script>alert(1)</script>';
+  const shown = await db().item.create({ data: { name: evil, description: `${evil} $& $1`, priceCents: 27_000_000 } });
+  const hidden = await db().item.create({ data: { name: 'Secret', description: 'Secret', hidden: true } });
+  // A new one, so nothing is remembered from before
+  const pages = new PagesService(db());
+  const item = await pages.page(`/menu/${shown.id}`);
+  assert.equal(item.status, 200);
+  assert.ok(!item.head.includes('<script>'));
+  assert.match(item.head, /270,000/);
+  assert.equal((await pages.page(`/menu/${hidden.id}`)).status, 404);
+  const menu = (await pages.page('/menu')).head;
+  // Exactly the one script that we wrote ourselves
+  assert.equal(menu.match(/<script/g).length, 1);
+  assert.equal(menu.match(/<\/script/g).length, 1);
+  for (const path of ['/nothing', '/menu/', '/menu/0', '/menu/abc', '/menu/99999999999', '/constructor', '/__proto__'])
+    assert.equal((await pages.page(path)).status, 404, path);
+  for (const path of ['/checkout', '/account', '/staff', '/staff/orders']) {
+    const { status, head } = await pages.page(path);
+    assert.equal(status, 200);
+    assert.match(head, /noindex/);
+  }
+  const home = (await pages.page('/')).head;
+  assert.match(home, /rel="canonical" href="http:\/\/localhost:5173\/"/);
+  assert.equal(JSON.parse(home.match(/ld\+json">(.*)<\/script>/)[1])['@graph'].length, 2);
+  const map = await pages.sitemap();
+  assert.ok(map.includes(`/menu/${shown.id}<`) && !map.includes(`/menu/${hidden.id}<`) && !map.includes('/staff'));
+  await db().item.deleteMany({ where: { id: { in: [shown.id, hidden.id] } } });
 });

@@ -2,6 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { orderTotal } = require('../dist/orders/order.total');
+const { isOpen } = require('../dist/shop/hours');
 const { requestLog } = require('../dist/common/request-log');
 const { wholeNumber, trueOrFalse } = require('../dist/common/settings');
 
@@ -79,4 +80,21 @@ test('a request id with line breaks is replaced', () => {
   const res = { setHeader: (_, value) => (id = value), on: () => {} };
   requestLog({ headers: { 'x-request-id': 'fake\nline' } }, res, () => {});
   assert.match(id, /^[0-9a-f-]{36}$/);
+});
+
+test('opening hours follow the clock in Lebanon, in winter and in summer', () => {
+  const day = { opensAt: 8, closesAt: 24 };
+  const at = (time) => isOpen(day, new Date(time));
+  // Winter: Lebanon is 2 hours ahead of UTC
+  assert.equal(at('2026-01-10T05:59:00Z'), false);
+  assert.equal(at('2026-01-10T06:00:00Z'), true);
+  assert.equal(at('2026-01-10T21:59:00Z'), true);
+  assert.equal(at('2026-01-10T22:00:00Z'), false);
+  // Summer: 3 hours
+  assert.equal(at('2026-07-10T05:00:00Z'), true);
+  assert.equal(at('2026-07-10T21:00:00Z'), false);
+  // Past midnight, as in Ramadan
+  const night = { opensAt: 17, closesAt: 2 };
+  assert.equal(isOpen(night, new Date('2026-01-10T23:30:00Z')), true);
+  assert.equal(isOpen(night, new Date('2026-01-11T00:00:00Z')), false);
 });

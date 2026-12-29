@@ -19,7 +19,7 @@ import { IdParam, ImageInput, ItemEdit, ItemInput, ItemVersion } from './item.dt
 import { ItemsService } from './items.service';
 
 // Routes and who may use them. Database code is in items.service.ts
-// @Public: visitors can look without signing in. Remove it to make the items private
+// Only the admin changes the menu. @Public: visitors can look without signing in. Remove it to make the items private
 @Controller('items')
 export class ItemsController {
   constructor(private items: ItemsService) {}
@@ -30,6 +30,21 @@ export class ItemsController {
     return this.items.list(page);
   }
 
+  // Hidden items too, for the screen where the menu is changed
+  @Get('all')
+  @Roles('ADMIN')
+  listAll(@Query() page: Page) {
+    return this.items.list(page, true);
+  }
+
+  @Get(':id/image/preview')
+  @Roles('ADMIN')
+  @Header('Cache-Control', 'private, max-age=86400')
+  async preview(@Param() { id }: IdParam) {
+    const image = await this.items.image(id, true);
+    return new StreamableFile(image.data, { type: image.type });
+  }
+
   @Public()
   @Get(':id')
   get(@Param() { id }: IdParam) {
@@ -37,19 +52,19 @@ export class ItemsController {
   }
 
   @Post()
-  @Roles('ADMIN', 'STAFF')
+  @Roles('ADMIN')
   create(@Req() req: { user: { id: number } }, @Body() data: ItemInput) {
     return this.items.create(req.user.id, data);
   }
 
   @Patch(':id')
-  @Roles('ADMIN', 'STAFF')
+  @Roles('ADMIN')
   update(@Req() req: { user: { id: number } }, @Param() { id }: IdParam, @Body() data: ItemEdit) {
     return this.items.update(req.user.id, id, data);
   }
 
   @Delete(':id')
-  @Roles('ADMIN', 'STAFF')
+  @Roles('ADMIN')
   remove(@Req() req: { user: { id: number } }, @Param() { id }: IdParam, @Query() { version }: ItemVersion) {
     return this.items.remove(req.user.id, id, version);
   }
@@ -64,13 +79,13 @@ export class ItemsController {
   }
 
   @Put(':id/image')
-  @Roles('ADMIN', 'STAFF')
+  @Roles('ADMIN')
   setImage(@Req() { user }: { user: CurrentUser }, @Param() { id }: IdParam, @Body() { data }: ImageInput) {
     return this.items.setImage(user.id, id, data);
   }
 
   @Delete(':id/image')
-  @Roles('ADMIN', 'STAFF')
+  @Roles('ADMIN')
   removeImage(@Req() { user }: { user: CurrentUser }, @Param() { id }: IdParam) {
     return this.items.removeImage(user.id, id);
   }

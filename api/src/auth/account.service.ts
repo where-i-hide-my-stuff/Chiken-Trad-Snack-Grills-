@@ -99,7 +99,7 @@ export class AccountService {
       await tx.authToken.deleteMany({ where: { userId: id } });
       await tx.order.updateMany({
         where: { userId: id },
-        data: { customerName: null, phone: null, address: null, note: null, paymentReference: null },
+        data: { customerName: null, phone: null, address: null, areaName: null, note: null, paymentReference: null },
       });
       await tx.user.update({
         where: { id },

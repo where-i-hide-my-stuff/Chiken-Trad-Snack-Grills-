@@ -9,8 +9,10 @@ export function useRequestLanguage(req: Request, _: Response, next: NextFunction
 }
 
 // Made once, so a wrong CURRENCY stops the app at start and not at the first order
-const price = new Intl.NumberFormat('en', { style: 'currency', currency: process.env.CURRENCY || 'USD' });
-export const money = (cents: number) => price.format(cents / 100);
+const currency = process.env.CURRENCY || 'LBP';
+const price = new Intl.NumberFormat('en', { style: 'currency', currency });
+export const money = (cents: number) =>
+  currency === 'LBP' ? `${(cents / 100).toLocaleString('en')} ل.ل` : price.format(cents / 100);
 
 type Mail = [subject: string, text: string];
 
@@ -32,11 +34,11 @@ const en = {
   ],
   orderReceived: (id: number, total: string): Mail => [
     `We received your order #${id}`,
-    `Thank you. Your order #${id} is ${total}. We will contact you about delivery.`,
+    `Thank you. Your order #${id} is ${total}. You can follow it under "My orders" on the site.`,
   ],
   newOrder: (id: number, total: string, site: string): Mail => [
     `New order #${id}`,
-    `A new order for ${total} is waiting.\n${site}`,
+    `A new order for ${total} is waiting.\n${site}/staff`,
   ],
   contact: (name: string, email: string, message: string): Mail => [
     'New contact message',
@@ -56,9 +58,9 @@ const ar: typeof en = {
   ],
   orderReceived: (id, total) => [
     `استلمنا طلبك رقم ${id}`,
-    `شكرًا لك. قيمة طلبك رقم ${id} هي ${total}. سنتواصل معك بخصوص التوصيل.`,
+    `شكرًا لك. قيمة طلبك رقم ${id} هي ${total}. يمكنك متابعته من «طلباتي» على الموقع.`,
   ],
-  newOrder: (id, total, site) => [`طلب جديد رقم ${id}`, `هناك طلب جديد بقيمة ${total}.\n${site}`],
+  newOrder: (id, total, site) => [`طلب جديد رقم ${id}`, `هناك طلب جديد بقيمة ${total}.\n${site}/staff`],
   contact: (name, email, message) => ['رسالة جديدة من الموقع', `من: ${name} <${email}>\n\n${message}`],
 };
 

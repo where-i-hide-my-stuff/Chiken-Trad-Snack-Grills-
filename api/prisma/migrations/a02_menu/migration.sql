@@ -1,0 +1,10 @@
+CREATE TYPE "Category" AS ENUM ('GRILLS', 'CHICKEN', 'SANDWICHES', 'SHAWARMA', 'BURGERS', 'MEALS', 'PIZZA', 'CREPE', 'JUICE', 'DRINKS', 'OTHER');
+
+ALTER TABLE "Item" ADD COLUMN "size" TEXT,
+ADD COLUMN "description" TEXT,
+ADD COLUMN "category" "Category" NOT NULL DEFAULT 'OTHER',
+ADD COLUMN "hidden" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "featured" BOOLEAN NOT NULL DEFAULT false,
+ALTER COLUMN "priceCents" DROP NOT NULL;
+
+CREATE INDEX "Item_category_id_idx" ON "Item"("category", "id");
