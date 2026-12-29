@@ -15,7 +15,16 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { Page } from '../common/page';
 import { Text } from '../common/text';
+
+export class OrdersPage extends Page {
+  // Only orders that still need work
+  @IsOptional()
+  @IsIn(['open'])
+  @ApiPropertyOptional({ enum: ['open'] })
+  show?: 'open';
+}
 
 export class OrderLineInput {
   @IsInt()

@@ -772,6 +772,14 @@ test('delivered: cash goes straight there, a transfer is paid first, and it is f
   const transfer = await make('TRANSFER');
   assert.equal(await move(transfer, 'DELIVERED'), 409);
   assert.equal(await move(transfer, 'PAID'), 200);
+  // The waiting list: paid ones still need a driver, delivered ones are done. Still only their own for customers
+  const waiting = async (cookie) => (await (await call('orders?show=open&limit=100', { cookie })).json()).items;
+  assert.deepEqual(
+    (await waiting(buyer.cookie)).map((order) => order.id),
+    [transfer.id],
+  );
+  assert.ok((await waiting(staff.cookie)).every((order) => ['NEW', 'PAID'].includes(order.status)));
+  assert.equal((await call('orders?show=all', { cookie: staff.cookie })).status, 400);
   // Paid but not delivered is still open
   const erase = () => call('auth/delete', { cookie: buyer.cookie, body: { password } });
   assert.equal((await erase()).status, 400);
@@ -945,7 +953,7 @@ test('page tags: escaped names, 404 for missing pages, no hidden items in the si
   assert.equal(menu.match(/<\/script/g).length, 1);
   for (const path of ['/nothing', '/menu/', '/menu/0', '/menu/abc', '/menu/99999999999', '/constructor', '/__proto__'])
     assert.equal((await pages.page(path)).status, 404, path);
-  for (const path of ['/checkout', '/account', '/staff', '/staff/orders']) {
+  for (const path of ['/checkout', '/account', '/account/orders/7', '/staff', '/staff/menu']) {
     const { status, head } = await pages.page(path);
     assert.equal(status, 200);
     assert.match(head, /noindex/);

@@ -1,0 +1,33 @@
+import { branches, brand } from './brand';
+import type { Order, Shop } from './menu';
+import { dollars, money } from './money';
+
+const payment = { CASH: 'كاش', WHISH: 'Whish', TRANSFER: 'تحويل' };
+export const paymentText = (order: Order) =>
+  `${payment[order.paymentMethod]}${order.currency === 'USD' ? '، بالدولار' : ''}`;
+
+/** The branch that handles the order answers. Deliveries belong to العباسية. If it has no number, the other one */
+export function restaurantNumber(order: Pick<Order, 'branch'>, shop: Shop) {
+  const { whatsappMaarakeh: maarakeh, whatsappAbbasiyeh: abbasiyeh } = shop;
+  return order.branch === 'MAARAKEH' ? (maarakeh ?? abbasiyeh) : (abbasiyeh ?? maarakeh);
+}
+
+export function orderMessage(order: Order) {
+  const rows = [
+    `مرحبا ${brand.name}، هيدا طلبي رقم ${order.id}:`,
+    ...order.lines.map((line) => `${line.quantity} × ${line.name}: ${money(line.priceCents * line.quantity)}`),
+    order.fulfilment === 'DELIVERY'
+      ? `دليفري${order.areaName ? ` عـ${order.areaName}` : ''}: ${money(order.deliveryFeeCents)}`
+      : `استلام من فرع ${branches[order.branch!].name}`,
+    `المجموع: ${money(order.totalCents)}${order.totalUsdCents === null ? '' : ` (${dollars(order.totalUsdCents)})`}`,
+    `الدفع: ${paymentText(order)}`,
+    `الاسم: ${order.customerName}`,
+    `التلفون: ${order.phone}`,
+    order.address && `العنوان: ${order.address}`,
+    order.note && `ملاحظة: ${order.note}`,
+  ];
+  return rows.filter(Boolean).join('\n');
+}
+
+export const whatsappLink = (number: string, text: string) =>
+  `https://wa.me/${number}?text=${encodeURIComponent(text)}`;

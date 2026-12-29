@@ -95,6 +95,7 @@ export class PagesService implements Pages {
       return { status: 200, head: this.public(path, `${legal[path]} | ${name}`, text) };
     }
     if (Object.hasOwn(personal, path)) return { status: 200, head: this.private(`${personal[path]} | ${name}`) };
+    if (/^\/account\/orders\/[1-9]\d{0,9}$/.test(path)) return { status: 200, head: this.private(`طلبي | ${name}`) };
     if (/^\/staff(\/[a-z]+)?$/.test(path)) return { status: 200, head: this.private(`الإدارة | ${name}`) };
     const id = path.match(/^\/menu\/([1-9]\d{0,9})$/)?.[1];
     if (!id) return missing;

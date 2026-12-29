@@ -19,8 +19,8 @@ test('a crash shows a message and a way out, not a blank page', () => {
       <Broken />
     </CrashScreen>,
   );
-  expect(screen.getByRole('alert').textContent).toContain('Something went wrong');
-  expect(screen.getByRole('button', { name: 'Reload the page' })).toBeTruthy();
+  expect(screen.getByRole('alert').textContent).toContain('صار في غلط');
+  expect(screen.getByRole('button', { name: 'حمّل الصفحة' })).toBeTruthy();
   expect(document.body.textContent).not.toContain('secret detail');
 });
 

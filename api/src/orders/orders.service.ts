@@ -2,13 +2,12 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { Currency, OrderStatus, Prisma } from '@prisma/client';
 import { audit } from '../common/audit';
 import type { CurrentUser } from '../auth/auth.guard';
-import type { Page } from '../common/page';
 import { PrismaService } from '../database/prisma.service';
 import { isOpen } from '../shop/hours';
 import { settings } from '../shop/shop.service';
 import { MailService } from '../mail/mail.service';
 import { money, texts } from '../mail/texts';
-import type { OrderInput } from './order.dto';
+import type { OrderInput, OrdersPage } from './order.dto';
 import { orderTotal } from './order.total';
 
 // Staff see every order. Everyone else sees only their own
@@ -28,9 +27,9 @@ export class OrdersService {
     private mail: MailService,
   ) {}
 
-  async list(user: CurrentUser, { page, limit }: Page) {
+  async list(user: CurrentUser, { page, limit, show }: OrdersPage) {
     const rows = await this.db.order.findMany({
-      where: visibleTo(user),
+      where: { ...visibleTo(user), ...(show === 'open' ? { status: { in: ['NEW', 'PAID'] } } : {}) },
       include: { lines: true },
       orderBy: { id: 'desc' },
       skip: (page - 1) * limit,

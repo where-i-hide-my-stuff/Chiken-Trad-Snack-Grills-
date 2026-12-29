@@ -1,7 +1,7 @@
 // Shrinks a photo in the browser before upload: phone photos are far larger than a website needs
 export async function pictureData(file: File) {
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error('This picture cannot be read. Use a JPEG, PNG or WebP file.');
+    throw new Error('ما قدرنا نقرا هالصورة. جرّب JPEG أو PNG أو WebP.');
   });
   const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');

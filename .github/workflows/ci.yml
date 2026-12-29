@@ -69,6 +69,44 @@ jobs:
           npm run db:restore -- backups/*.dump --yes
           test "$(sql 'select count(*) from proof')" = 1
 
+  browser:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U app" --health-interval 5s --health-retries 10
+    env:
+      # Only for this test, on a database that is thrown away
+      DATABASE_URL: postgresql://app:app@localhost:5432/app
+      JWT_SECRET: ci-only-secret-0123456789abcdefghij
+      APP_ORIGIN: http://localhost:3000
+      REQUIRE_EMAIL_VERIFICATION: 'false'
+      REQUIRE_ADMIN_2FA: 'false'
+      RATE_LIMIT: '2000'
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: npm run db:deploy -w api && node api/dist/seed.js && node api/dist/seed.menu.js
+      - name: A customer orders and the restaurant delivers, on a phone and on a computer
+        run: |
+          npm start > server.log 2>&1 &
+          timeout 60 sh -c 'until curl -fs http://localhost:3000/api/v1/health; do sleep 1; done' || { cat server.log; exit 1; }
+          node scripts/browser-test.mjs
+          WIDTH=1440 SCHEME=dark node scripts/browser-test.mjs
+
   scan:
     runs-on: ubuntu-latest
     steps:
@@ -83,7 +121,7 @@ jobs:
   # Only for main, and only when every check above passed
   staging:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, docker, backup, scan]
+    needs: [check, docker, backup, browser, scan]
     runs-on: ubuntu-latest
     environment: staging
     concurrency: staging
