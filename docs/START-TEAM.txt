@@ -1,3 +1,5 @@
+NOT USED ANY MORE since 29 December 2026: work goes straight to main. See docs/PROGRESS.md.
+
 My name is [NAME]. The project owner is [OWNER]. We are several people, each with our own AI, working on one repository.
 
 Read docs/PROGRESS.md, and in docs/MASTER-PROMPT.md the top rules, parts 1 and 2, and the parts your task needs. These team rules win over the master prompt about branches, stopping and merging. Never push to main.

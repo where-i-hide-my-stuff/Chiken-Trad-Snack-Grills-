@@ -74,7 +74,15 @@ export async function createApp() {
   app.set('trust proxy', wholeNumber('TRUST_PROXY', 0));
   app.setGlobalPrefix('api/v1');
   app.use(requestLog);
-  app.use(helmet());
+  // Styles and fonts come from this site only, and no page may put it in a frame.
+  // The API documentation, which only development has, needs inline styles
+  const styleSrc = ["'self'", ...(process.env.NODE_ENV === 'production' ? [] : ["'unsafe-inline'"])];
+  app.use(
+    helmet({
+      contentSecurityPolicy: { directives: { styleSrc, fontSrc: ["'self'"], frameAncestors: ["'none'"] } },
+      frameguard: { action: 'deny' },
+    }),
+  );
   // API answers can be personal, so nothing may keep them unless a route says otherwise
   app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
     res.set('Cache-Control', 'no-store');

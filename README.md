@@ -1,11 +1,36 @@
-# Business Template
+# تشكن طراد · Chicken Trad
 
-A base for business web apps (shops, restaurants, repair shops, small services).
-The goal: the backend is ready to reuse, and each new project mainly needs its own
-frontend and business features.
+The ordering website of a Lebanese restaurant with two branches. Customers read the menu, watch the total grow on a
+paper ticket, and order delivery or pickup. The restaurant handles orders, menu, delivery places and opening hours
+from a phone. Everything customers and staff see is in Lebanese Arabic, right to left.
 
-**Stack:** React, TypeScript and Vite · NestJS REST API · PostgreSQL 17 and Prisma ·
-npm workspaces, Docker Compose, Node test runner
+| Phone | Laptop |
+|---|---|
+| ![Home page on a phone](docs/pictures/phone-home.jpg) | ![Menu on a laptop, with the order ticket beside it](docs/pictures/laptop-menu.jpg) |
+
+**Not live yet.** It needs a host and some facts from the restaurant: see [docs/GO-LIVE.md](docs/GO-LIVE.md).
+
+**Stack:** React 19, TypeScript, Vite and plain CSS · NestJS REST API · PostgreSQL 17 and Prisma ·
+npm workspaces, Docker, Node test runner, Vitest, Playwright
+
+Documents: [report](docs/REPORT.md) · [going live](docs/GO-LIVE.md) · [guide for the restaurant](docs/GUIDE-AR.md) ·
+[design](docs/plan/06-design.md) · [portfolio page and interview questions](docs/PORTFOLIO.md) ·
+[threat model](THREAT_MODEL.md)
+
+## Three decisions worth a look
+
+1. **The server decides the price, the customer still gets what was promised.** The browser sends the total it showed.
+   If a price or a delivery fee changed meanwhile, the order is refused and the new total is shown.
+   See `create` in `api/src/orders/orders.service.ts`.
+2. **A lost connection cannot order twice.** Every order has an id made in the browser and tied to its exact contents.
+   The same order sent again returns the first one; a changed order gets a new id.
+   See `idFor` in `web/src/pages/Checkout.tsx`.
+3. **Page tags without server rendering.** The site is a normal React app, but the server writes the title, description
+   and restaurant data into `index.html` for each address, and answers 404 for pages that do not exist.
+   See `api/src/pages/pages.service.ts`.
+
+Known limits: Arabic only, no online payment (cash or Whish at the door), both branches share one order list,
+no photos of dishes until the restaurant sends real ones.
 
 ## Getting started
 
@@ -19,15 +44,14 @@ In `.env`, set `JWT_SECRET` (32+ random characters), `ADMIN_EMAIL` and
 
     npm run db:up
     npm run db:setup
+    npm run db:menu
     npm run dev
 
+`db:menu` adds the 115 items of the printed menu, only when the menu is empty.
 Open http://localhost:5173. If port 5432 is taken, change it in both
 `docker-compose.yml` and `DATABASE_URL`.
 
-For a new project offline, copy the folder without `node_modules` and run `npm ci --offline`.
-The packages and database image must have been downloaded once before.
-
-## What is in the template
+## What is in it
 
 **Accounts:** register, sign in and out, email verification, password reset and change, email change,
 two-factor login with backup codes, data export, account deletion, admin user management.
@@ -35,11 +59,14 @@ two-factor login with backup codes, data export, account deletion, admin user ma
 **Security:** roles checked on the server, routes locked by default, bcrypt, secure cookies, CSRF checks,
 input validation, security headers, rate limits, account pause after wrong passwords, audit log.
 
-**Shop basics:** item pictures, orders with delivery and payment details, order emails, contact form,
-emails in English and Arabic.
+**For customers:** menu by category with sizes, pictures and "ask for the price", a cart that survives a reload,
+sign-in inside the checkout, delivery by area or pickup, cash or Whish, lira or dollars, an order page with a
+WhatsApp button, cancelling, contact form, emails in Arabic.
 
-**Data:** migrations, items example, orders example with owner checks and transactions,
-database timeouts, backup and restore commands.
+**For the restaurant:** waiting orders first (new ones appear every 30 seconds), menu with hidden and featured items,
+delivery places and fees, opening hours, dollar rate, WhatsApp numbers, messages, accounts, audit log.
+
+**Data:** migrations, transactions, database timeouts, backup and restore commands.
 
 **Running it:** versioned API (`/api/v1`), one error format, request logs with IDs, health check,
 API documentation in development, Dockerfile, CI (lint, build, tests, audit, secret and code scans),
@@ -58,61 +85,52 @@ weekly dependency update requests.
 | `POST /api/v1/auth/verify`, `/forgot`, `/reset`, `/email/confirm` | Anyone |
 | `POST /api/v1/auth/email` (change email) | Signed in |
 | `POST /api/v1/orders/:id/cancel` | Owner, while new |
-| `GET`, `POST /api/v1/orders`, `GET /api/v1/orders/:id` | Signed in (own orders; staff see all) |
+| `GET` (`?show=open`: only new and paid), `POST /api/v1/orders`, `GET /api/v1/orders/:id` | Signed in (own orders; staff see all) |
 | `PATCH /api/v1/orders/:id` (`status`) | Admin, staff |
 | `GET /api/v1/items?page=1&limit=20` (returns `items` and `hasMore`) | Anyone |
 | `GET /api/v1/items/:id` | Anyone |
 | `GET /api/v1/orders/payment-info` | Signed in |
 | `GET /api/v1/items/:id/image` | Anyone |
-| `PUT` (`data`: base64 JPEG, PNG or WebP, up to 2 MB), `DELETE /api/v1/items/:id/image` | Admin, staff |
+| `PUT` (`data`: base64 JPEG, PNG or WebP, up to 2 MB), `DELETE /api/v1/items/:id/image` | Admin |
 | `POST /api/v1/contact` | Anyone |
 | `GET /api/v1/contact`, `DELETE /api/v1/contact/:id` | Admin, staff |
-| `POST /api/v1/items`, `PATCH` and `DELETE /api/v1/items/:id` (delete needs `?version=`) | Admin, staff |
-
-## Still to do
-
-**Now**
-- [ ] Check that CI is green in the Actions tab
-- [ ] Review the Dependabot updates (`actions/checkout` and `actions/setup-node`) and merge them if CI passes
-- [ ] Click through every screen: register, verify email, reset password, two-factor login, users, items, orders
-- [ ] Send a real email with your SMTP service
-- [ ] Delete the old `fixes-from-list` branch if nothing else needs it
-
-**Before the first live project (needs a host)**
-- [ ] Hosting, domain and HTTPS redirect
-- [ ] Automatic backups stored elsewhere, and a restore test on the host
-- [ ] Error monitoring, uptime alerts and cost alerts
-- [ ] A rollback practised once
-- [ ] Security test of the deployed site
-
-**Later**
-- [ ] Refresh tokens (now one session of up to 1 day)
+| `POST /api/v1/items`, `PATCH` and `DELETE /api/v1/items/:id` (delete needs `?version=`) | Admin |
+| `GET /api/v1/items/all`, `GET /api/v1/items/:id/image/preview` (hidden items too) | Admin |
+| `GET /api/v1/shop` (hours, open now, dollar rate, WhatsApp, delivery places) | Anyone |
+| `PUT /api/v1/shop`, `POST /api/v1/shop/areas`, `PATCH` and `DELETE /api/v1/shop/areas/:id` | Admin |
 
 ## Adding a feature
 
-Copy the items example:
+Copy the menu items:
 
 1. Add a model to `schema.prisma` and a migration. Migrations run in alphabetical order, and `10_` comes before
    `1_`: name the next ones `a01_...`, `a02_...`.
 2. Copy the `api/src/items/` folder: module, controller (routes and roles),
    service (database code) and DTO (input rules).
 3. Add the new module to `app.ts`.
-4. Add a screen like `web/src/Items.tsx`, and a test.
+4. Add a screen like `web/src/staff/Items.tsx`, its address in `web/src/App.tsx` and
+   `api/src/pages/pages.service.ts`, and a test.
 
 Limit a route or a controller with `@Roles(...)`. When users own records, check
 ownership on every read and change.
 
-    api/src/auth       sign-in and roles
-    api/src/users      user management
-    api/src/orders     example with owned records
+    api/src/auth       sign-in, two-factor login, account
+    api/src/users      user management and audit log
+    api/src/orders     orders: prices, fees, opening hours, status
+    api/src/items      menu and pictures
+    api/src/shop       hours, dollar rate, WhatsApp numbers, delivery places
+    api/src/pages      titles, sharing tags, sitemap, 404
     api/src/mail       sending email, and its texts in English and Arabic
     api/src/contact    contact form messages
-    api/src/items      example feature
-    api/src/database   database connection
     api/src/common     shared helpers
-    api/prisma     database schema and migrations
-    api/test       API tests
-    web/src        frontend code
+    api/prisma         database schema and migrations
+    web/src/pages      what customers see
+    web/src/account    sign-in, my orders, settings
+    web/src/staff      loaded only by staff
+    web/src/ui         ticket, menu board, fields, buttons
+    web/src/store.tsx  menu, cart and signed-in user
+    web/src/content.ts all long texts
+    web/src/styles.css colors, type and layout, in one file
 
 ## Tests
 
@@ -122,7 +140,10 @@ With the database running (`npm run db:up`):
 
 This creates and migrates a separate test database (your database name plus `_test`)
 and never touches your development data. Set `TEST_DATABASE_URL` to use another one.
-CI runs the build, tests, migration check, audit and a Docker start on every push.
+
+`scripts/browser-test.mjs` places and delivers one order in a real browser. Its first lines say how to run it.
+`npm run placeholders` lists the facts the restaurant still has to give.
+CI runs all of this, the migration check, audit, secret and code scans and a Docker start on every push.
 
 ## Production
 
@@ -146,9 +167,10 @@ One server serves both the API and the built website. Put it behind HTTPS: the l
 | `SMTP_URL`, `MAIL_FROM` | From your email service. Needed, unless `REQUIRE_EMAIL_VERIFICATION=false` |
 | `ORDER_EMAIL`, `CONTACT_EMAIL` | Who hears about new orders and messages (default: `ADMIN_EMAIL`) |
 | `PAYMENT_TRANSFER_INSTRUCTIONS` | Where to send a transfer. Empty means cash on delivery only |
-| `CURRENCY`, `MAIL_LANGUAGE` | For emails: for example `USD`, and `en` or `ar` for emails to the business |
+| `CURRENCY`, `MAIL_LANGUAGE` | For emails: `LBP` and `ar` |
+| `RATE_LIMIT` | Requests a minute from one address. `300`: phones in Lebanon often share one address |
 
-Create the first admin with `node --env-file-if-exists=.env api/dist/seed.js`
+Before going live follow [docs/GO-LIVE.md](docs/GO-LIVE.md). Create the first admin with `node --env-file-if-exists=.env api/dist/seed.js`
 (needs `ADMIN_EMAIL` and `ADMIN_PASSWORD`).
 
 ## Changing secrets
@@ -170,7 +192,7 @@ confirm a new account. Set them from any email service, or set
 
 Copy `api/src/orders/`: take the owner from the signed-in user (never from the request),
 filter every read and change by owner, and use `$transaction` when several rows must
-be saved together. The orders screen is `web/src/Orders.tsx`.
+be saved together. The staff screen is `web/src/staff/Orders.tsx`.
 
 ## Errors
 
@@ -188,36 +210,6 @@ For the local Docker database (`npm run db:up`):
 Restore overwrites the database. Backups are **not automatic**: schedule the backup
 command on the server, copy the files to another machine, and test a restore now and then.
 A hosted database needs the host's own backups.
-
-## For each project: frontend
-
-- [ ] Business name, logo, colors and one design system
-- [ ] Dashboard with sidebar and role-based pages (the user screen is basic)
-- [ ] Form labels, keyboard use, visible focus, contrast, alt text
-- [ ] Works on phones, with no sideways scrolling
-- [ ] Clear message and one main action per page; only true numbers and reviews
-- [ ] Page titles, descriptions, preview image, favicon, sitemap, robots.txt
-- [ ] 404 page, no broken links, compressed images, speed checked
-- [ ] Paging for long lists, frontend tests
-
-Ideas: watermelon.sh (components), supahero.io (hero sections), designspells.com (details)
-
-## For each project: before going live
-
-- [ ] Domain, HTTPS redirect and security headers for the web page
-- [ ] Host settings and a staging environment
-- [ ] Automatic off-server backups, a restore test on the real host and a rollback plan
-- [ ] Error monitoring, uptime alerts and cost alerts
-- [ ] Privacy policy, terms and business details; cookie and refund policies where needed
-- [ ] Spam protection, and analytics with consent where required
-- [ ] Collect only necessary data; use only images you have rights to
-- [ ] Security test of the deployed site
-
-## When a project needs it
-
-Customers and contact history, orders (save each order and its lines in one transaction),
-payments, appointment booking, multiple branches, business settings, uploads,
-caching and background jobs, passkeys.
 
 ## Staging and deployment
 

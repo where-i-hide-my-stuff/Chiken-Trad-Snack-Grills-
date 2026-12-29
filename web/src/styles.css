@@ -299,6 +299,8 @@ button:disabled {
 .more {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -332,6 +334,7 @@ button:disabled {
 .top > .wrap {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   min-height: 64px;
@@ -564,9 +567,10 @@ button:disabled {
     top: 88px;
   }
 }
+/* With very large letters the prices go under the name */
 .board > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px 12px;
   align-items: center;
   padding-block: 12px;
@@ -574,8 +578,12 @@ button:disabled {
 .board > li + li {
   border-top: 1px solid #453e2f;
 }
-.board > li:has(> img) {
-  grid-template-columns: 72px minmax(0, 1fr) auto;
+.dish {
+  flex: 1 1 6em;
+  min-width: 0;
+}
+.waiting span:first-child {
+  flex: 1;
 }
 .board p {
   color: var(--chalk-soft);
@@ -583,6 +591,10 @@ button:disabled {
   line-height: 1.5;
 }
 .board h3 a {
+  display: inline-block;
+  min-width: 44px;
+  margin-block: -8px;
+  padding-block: 9px;
   text-decoration-color: var(--yellow);
 }
 .cells {
@@ -590,8 +602,8 @@ button:disabled {
   gap: 8px;
 }
 [data-many] > .cells {
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex-basis: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.2em), 1fr));
 }
 /* A price you can press */
 .cell {
@@ -695,7 +707,7 @@ button:disabled {
 }
 @media (min-width: 80rem) {
   [data-many] > .cells {
-    grid-column: auto;
+    flex-basis: auto;
     grid-template-columns: repeat(2, 176px);
   }
   [data-many] .cell {
@@ -1047,6 +1059,7 @@ button:disabled {
   z-index: 4;
   display: flex;
   gap: 4px;
+  min-height: 61px;
   padding: 8px var(--side);
   overflow-x: auto;
   background: var(--ink);
@@ -1106,6 +1119,9 @@ button:disabled {
 }
 .ask a {
   color: var(--chalk);
+}
+.coming {
+  min-height: 100svh;
 }
 .one {
   display: grid;
@@ -1650,6 +1666,7 @@ address .buttons {
 .bottom a {
   display: flex;
   align-items: center;
+  min-width: 44px;
   min-height: 44px;
   text-decoration: none;
 }

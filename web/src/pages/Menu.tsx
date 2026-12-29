@@ -42,6 +42,8 @@ export function Menu() {
         <p>الأسعار بالليرة اللبنانية</p>
         <OpenNow />
       </div>
+      {/* The empty strip keeps the place, so the menu does not jump when it arrives */}
+      {!loaded && <div className="strip" />}
       {loaded && (
         <nav className="strip" aria-label="أقسام المنيو" ref={strip}>
           {parts.map(({ category }) => (
@@ -54,7 +56,7 @@ export function Menu() {
       <div className="wrap beside">
         <div className="parts">
           {!loaded && (
-            <div className="frame">
+            <div className="frame coming">
               <Board dishes={items ? [] : undefined} />
               {items && <p>المنيو فاضي هلّق. دقلنا ومنقلك شو في.</p>}
             </div>

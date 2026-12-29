@@ -1,5 +1,5 @@
 // The words of the public pages. Prices, areas, hours and the dollar rate come from the server.
-// A fact that the restaurant has not given yet is written as [PLACEHOLDER: ...] and must be filled before going live
+// A fact that the restaurant has not given yet is written as a PLACEHOLDER in square brackets and must be filled before going live
 
 export const home = {
   title: 'فروج ومشاوي وشاورما، دليفري بالعباسية',

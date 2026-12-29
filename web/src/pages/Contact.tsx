@@ -34,6 +34,7 @@ export function Contact() {
           <h1 {...heading}>{contact.title}</h1>
           <p className="lead">{contact.lead}</p>
           <OpenNow />
+          <h2 className="sr">الفرعين</h2>
           <Doors />
           <p>
             وعالانستغرام:{' '}

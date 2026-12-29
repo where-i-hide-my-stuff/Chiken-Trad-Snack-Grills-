@@ -1,8 +1,10 @@
 # Task board
 
-A task is free when every task under "Needs" is done and no `task/NN` branch exists for it.
-A task is done only when `docs/progress/NN.md` is on the `website` branch and says `Status: done`.
-Only tasks 01 to 05 may edit this file. They run one after another.
+**On 29 December 2026 the owner decided: one worker does all remaining tasks and pushes to `main`.**
+Claiming tasks and the `website` branch are no longer used. Every task has its notes in `docs/progress/NN.md`.
+
+Everything that can be done without a host is done. Open: staging (33) and production (34), and the facts from the
+restaurant. Both are in [GO-LIVE.md](GO-LIVE.md). What was tested is in [REPORT.md](REPORT.md).
 
 | Task | What | Needs |
 |---|---|---|
