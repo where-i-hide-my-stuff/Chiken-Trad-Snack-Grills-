@@ -1,3 +1,4 @@
+import { branches } from '../brand';
 import { fullName } from '../menu';
 import { amount, money } from '../money';
 import { go, Link, useHeading } from '../router';
@@ -63,16 +64,20 @@ export function Cart() {
                 <strong>{money(subtotal)}</strong>
               </p>
               <OpenNow />
-              <button
-                type="button"
-                className="button wide"
-                onClick={() => {
-                  settle();
-                  go('/checkout');
-                }}
-              >
-                كمّل: دليفري أو استلام
-              </button>
+              {import.meta.env.MODE === 'static' ? (
+                <Call />
+              ) : (
+                <button
+                  type="button"
+                  className="button wide"
+                  onClick={() => {
+                    settle();
+                    go('/checkout');
+                  }}
+                >
+                  كمّل: دليفري أو استلام
+                </button>
+              )}
               <Link href="/menu" className="more">
                 ضيف شي تاني
               </Link>
@@ -81,5 +86,19 @@ export function Cart() {
         </section>
       </div>
     </div>
+  );
+}
+
+/** The test version cannot take orders, so the customer reads the ticket to the branch */
+function Call() {
+  return (
+    <>
+      <p>هالنسخة تجريبية وما بتبعت طلبات. دق عالفرع وقلنا شو بالسلة:</p>
+      {Object.values(branches).map((branch) => (
+        <a key={branch.name} className="button wide" href={`tel:${branch.phones[0].call}`}>
+          {branch.name} <bdi>{branch.phones[0].shown}</bdi>
+        </a>
+      ))}
+    </>
   );
 }

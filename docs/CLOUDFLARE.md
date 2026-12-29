@@ -1,11 +1,22 @@
 # The site on Cloudflare
 
-Cloudflare builds the site from this repository after every push to `main`. `wrangler.jsonc` tells it how.
+## Test version (free, used now)
+
+Like the Oriental Patisserie site: only the pages and the menu file `api/starter-menu/menu.json`. No server, database,
+accounts, staff screens or online orders. The cart adds up, and the customer calls the branch.
+
+Cloudflare: import this repository, build command `npm run build`, deploy command `npx wrangler deploy`. No settings.
+Every push to `main` updates it. It is hidden from Google (`noindex` in `web/vite.config.ts`).
+
+## Full version (later)
+
+`cloudflare/wrangler.jsonc` tells Cloudflare how to run it. Make a second Worker for it, with the name `chicken-trad-full`.
 
 1. **Plan:** turn on Workers Paid. Containers do not run on the free plan.
 2. **Database:** Cloudflare dashboard, Hyperdrive, Create PlanetScale, and choose **Postgres**. Any other PostgreSQL
    database works too. Copy its address (the direct one, port 5432).
-3. **Build settings** of the Worker: build command empty, deploy command `npx wrangler deploy`, branch `main`.
+3. **Build settings** of the Worker: build command empty, deploy command
+   `npx wrangler deploy -c cloudflare/wrangler.jsonc`, branch `main`.
 4. **Settings:** the Worker, Settings, Variables and Secrets. Add each as a **Secret**:
 
    | Name | Value |

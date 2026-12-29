@@ -1,0 +1,14 @@
+// The full version, with server and database: npx wrangler deploy -c cloudflare/wrangler.jsonc. Steps: docs/CLOUDFLARE.md
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "chicken-trad-full",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  // Settings typed in the dashboard stay after every deploy
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  // basic: 1/4 processor, 1 GB memory. One copy runs; the others are for the moment when settings change
+  "containers": [{ "class_name": "Site", "image": "../Dockerfile", "instance_type": "basic", "max_instances": 3 }],
+  "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "Site" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Site"] }],
+}

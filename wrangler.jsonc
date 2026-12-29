@@ -1,14 +1,6 @@
-// How Cloudflare runs the site. Steps: docs/CLOUDFLARE.md
+// Cloudflare: serves the test version. Pages like /menu are made in the browser, so they all get index.html
 {
-  "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "chicken-trad",
-  "main": "cloudflare/worker.mjs",
   "compatibility_date": "2026-12-01",
-  // Settings typed in the dashboard stay after every deploy
-  "keep_vars": true,
-  "observability": { "enabled": true },
-  // basic: 1/4 processor, 1 GB memory. One copy runs; the others are for the moment when settings change
-  "containers": [{ "class_name": "Site", "image": "./Dockerfile", "instance_type": "basic", "max_instances": 3 }],
-  "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "Site" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Site"] }],
+  "assets": { "directory": "./web/dist", "not_found_handling": "single-page-application" },
 }

@@ -19,6 +19,8 @@ import { Header } from './ui/Header';
 
 // Customers never download the staff screens
 const Staff = lazy(() => import('./staff/Staff'));
+// These need the server
+const online = import.meta.env.MODE !== 'static';
 
 // The server knows the same addresses: api/src/pages/pages.service.ts
 function Page({ path }: { path: string }) {
@@ -28,14 +30,15 @@ function Page({ path }: { path: string }) {
   }
   if (path === '/menu') return <Menu />;
   if (path === '/cart') return <Cart />;
-  if (path === '/checkout') return <Checkout />;
-  if (path === '/account') return <AccountPage />;
+  if (online && path === '/checkout') return <Checkout />;
+  if (online && path === '/account') return <AccountPage />;
   if (path === '/about') return <About />;
   if (path === '/contact') return <Contact />;
   if (Object.hasOwn(legal, path)) return <Legal path={path as keyof typeof legal} />;
-  if (/^\/staff(\/[a-z]+)?$/.test(path)) return <Staff />;
+  if (online && /^\/staff(\/[a-z]+)?$/.test(path)) return <Staff />;
   const id = path.match(/^\/(menu|account\/orders)\/([1-9]\d{0,9})$/);
-  if (id) return id[1] === 'menu' ? <Dish id={Number(id[2])} /> : <OrderPage id={Number(id[2])} />;
+  if (id?.[1] === 'menu') return <Dish id={Number(id[2])} />;
+  if (online && id) return <OrderPage id={Number(id[2])} />;
   return <NotFound />;
 }
 

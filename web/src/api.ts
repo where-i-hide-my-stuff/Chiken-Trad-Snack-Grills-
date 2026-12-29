@@ -24,6 +24,11 @@ export class ApiError extends Error {
 }
 
 export async function api<T = unknown>(path: string, method = 'GET', body?: object): Promise<T> {
+  if (import.meta.env.MODE === 'static') {
+    const data = (await import('./static')).answer(path);
+    if (data) return data as T;
+    throw new ApiError('هالشي بعدو مش شغّال. دقلنا.', 404);
+  }
   let res: Response;
   try {
     res = await fetch('/api/v1/' + path, {

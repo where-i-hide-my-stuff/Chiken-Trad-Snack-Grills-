@@ -1,0 +1,646 @@
+[
+  {
+    "category": "GRILLS",
+    "name": "مشاوي مشكل",
+    "price": 1900,
+    "size": "كيلو"
+  },
+  {
+    "category": "GRILLS",
+    "name": "كفته",
+    "price": 2000,
+    "size": "كيلو"
+  },
+  {
+    "category": "GRILLS",
+    "name": "كفته",
+    "price": 400,
+    "size": "سندويش"
+  },
+  {
+    "category": "GRILLS",
+    "name": "طاووق",
+    "price": 1700,
+    "size": "كيلو"
+  },
+  {
+    "category": "GRILLS",
+    "name": "طاووق",
+    "price": 400,
+    "size": "سندويش"
+  },
+  {
+    "category": "GRILLS",
+    "name": "شقف",
+    "price": 2400,
+    "size": "كيلو"
+  },
+  {
+    "category": "GRILLS",
+    "name": "شقف",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "CHICKEN",
+    "name": "فروج عالفحم",
+    "price": 1100,
+    "description": "مع بطاطا وثوم و2 صوص حر",
+    "featured": true
+  },
+  {
+    "category": "CHICKEN",
+    "name": "فروج بروستد 8 قطع",
+    "price": 1200,
+    "description": "مع بطاطا وثوم وكبيس وحر وسلطة",
+    "featured": true
+  },
+  {
+    "category": "CHICKEN",
+    "name": "فروج عالغاز",
+    "price": 900,
+    "description": "مع بطاطا",
+    "featured": true
+  },
+  {
+    "category": "CHICKEN",
+    "name": "سندويش عالفحم",
+    "price": 350
+  },
+  {
+    "category": "CHICKEN",
+    "name": "علبة بطاطا",
+    "price": 300
+  },
+  {
+    "category": "CHICKEN",
+    "name": "صحن بطاطا",
+    "price": 550,
+    "size": "كبير"
+  },
+  {
+    "category": "CHICKEN",
+    "name": "صحن بطاطا",
+    "price": 450,
+    "size": "صغير"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "بطاطا عربي",
+    "price": 300,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "سودة",
+    "price": 350,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "سودة",
+    "price": 600,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "سجق",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "سجق",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "مقانق",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "مقانق",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "طاووق عربي",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "طاووق عربي",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "دجاج",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "دجاج",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "اسكالوب",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "اسكالوب",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "كرسبي",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "كرسبي",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "فيلادلفيا",
+    "price": 550,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "فيلادلفيا",
+    "price": 800,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "فاهيتا",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "فاهيتا",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "فرنسيسكو",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "فرنسيسكو",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "تشيكن ساب",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "تشيكن ساب",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "شاينييز",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "شاينييز",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "زنجر",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "زنجر",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "تويستر",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "تويستر",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "ماريا",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "ماريا",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "فيليه سمك",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "فيليه سمك",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "قريدس",
+    "price": 450,
+    "size": "سندويش"
+  },
+  {
+    "category": "SANDWICHES",
+    "name": "قريدس",
+    "price": 700,
+    "size": "وجبة"
+  },
+  {
+    "category": "SHAWARMA",
+    "name": "شاورما صغير",
+    "price": 270,
+    "featured": true
+  },
+  {
+    "category": "SHAWARMA",
+    "name": "شاورما كبير",
+    "price": 450
+  },
+  {
+    "category": "SHAWARMA",
+    "name": "شاورما مرقوق",
+    "price": 350
+  },
+  {
+    "category": "SHAWARMA",
+    "name": "شاورما تركي",
+    "price": 500
+  },
+  {
+    "category": "SHAWARMA",
+    "name": "وجبة شاورما",
+    "price": 550
+  },
+  {
+    "category": "SHAWARMA",
+    "name": "وجبة شاورما مرقوق",
+    "price": 750
+  },
+  {
+    "category": "SHAWARMA",
+    "name": "شاورما بالكيلو",
+    "price": 1000,
+    "size": "نص كيلو"
+  },
+  {
+    "category": "SHAWARMA",
+    "name": "شاورما بالكيلو",
+    "price": 1900,
+    "size": "كيلو"
+  },
+  {
+    "category": "BURGERS",
+    "name": "برغر لحمة",
+    "price": 550,
+    "featured": true
+  },
+  {
+    "category": "BURGERS",
+    "name": "برغر لحمة دوبل",
+    "price": 800
+  },
+  {
+    "category": "BURGERS",
+    "name": "برغر لحمة مع جبنة",
+    "price": 700
+  },
+  {
+    "category": "BURGERS",
+    "name": "برغر تشيكن",
+    "price": 450
+  },
+  {
+    "category": "BURGERS",
+    "name": "برغر تشيكن مع شيدر",
+    "price": 550
+  },
+  {
+    "category": "BURGERS",
+    "name": "كلاسيك برغر",
+    "price": 550
+  },
+  {
+    "category": "BURGERS",
+    "name": "أميركان برغر",
+    "price": 550
+  },
+  {
+    "category": "MEALS",
+    "name": "اسكالوب",
+    "price": 550,
+    "size": "قطعتين"
+  },
+  {
+    "category": "MEALS",
+    "name": "كرسبي",
+    "price": 550,
+    "size": "3 قطع"
+  },
+  {
+    "category": "MEALS",
+    "name": "كرسبي",
+    "price": 700,
+    "size": "5 قطع"
+  },
+  {
+    "category": "MEALS",
+    "name": "كرسبي",
+    "price": 1300,
+    "size": "10 قطع"
+  },
+  {
+    "category": "MEALS",
+    "name": "كرسبي",
+    "price": 1700,
+    "size": "15 قطعة"
+  },
+  {
+    "category": "MEALS",
+    "name": "جوانح",
+    "price": 600,
+    "size": "10 قطع"
+  },
+  {
+    "category": "MEALS",
+    "name": "جوانح بربكيو",
+    "price": 700,
+    "size": "10 قطع"
+  },
+  {
+    "category": "MEALS",
+    "name": "جوانح حر",
+    "price": 700,
+    "size": "10 قطع"
+  },
+  {
+    "category": "MEALS",
+    "name": "جوانح كنتاكي",
+    "price": 1300,
+    "size": "20 قطعة"
+  },
+  {
+    "category": "MEALS",
+    "name": "بونلس",
+    "price": 600
+  },
+  {
+    "category": "MEALS",
+    "name": "بونلس حر",
+    "price": 600
+  },
+  {
+    "category": "MEALS",
+    "name": "كنتاكي",
+    "price": 700,
+    "size": "4 قطع"
+  },
+  {
+    "category": "MEALS",
+    "name": "كنتاكي",
+    "price": 1300,
+    "size": "8 قطع مع سرفيس"
+  },
+  {
+    "category": "MEALS",
+    "name": "قريدس بانيه",
+    "price": 700,
+    "size": "10 قطع"
+  },
+  {
+    "category": "PIZZA",
+    "name": "مرتديلا",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "شاورما",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "سي فود",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "بيبروني",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "خضار",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "4 أجبان",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "تونا",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "تشيكن نابوليتانا",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "لارج طراد",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "حلوم",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "مارجيريتا",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "ترافل",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "تشيكن باربكيو",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "تشيكن بافلو حر",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "تركي حبش",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "بوراتا",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "بيكن",
+    "price": null
+  },
+  {
+    "category": "PIZZA",
+    "name": "سجق",
+    "price": null
+  },
+  {
+    "category": "CREPE",
+    "name": "White",
+    "price": null
+  },
+  {
+    "category": "CREPE",
+    "name": "Oreo",
+    "price": null
+  },
+  {
+    "category": "CREPE",
+    "name": "Lotus White",
+    "price": null
+  },
+  {
+    "category": "CREPE",
+    "name": "Pistachios",
+    "price": null
+  },
+  {
+    "category": "CREPE",
+    "name": "Nutella",
+    "price": null
+  },
+  {
+    "category": "CREPE",
+    "name": "Kinder",
+    "price": null
+  },
+  {
+    "category": "CREPE",
+    "name": "Lotus",
+    "price": null
+  },
+  {
+    "category": "CREPE",
+    "name": "Brownies",
+    "price": null
+  },
+  {
+    "category": "JUICE",
+    "name": "كوكتيل",
+    "price": null
+  },
+  {
+    "category": "JUICE",
+    "name": "منجا",
+    "price": null
+  },
+  {
+    "category": "JUICE",
+    "name": "ليمون",
+    "price": null
+  },
+  {
+    "category": "JUICE",
+    "name": "جزر",
+    "price": null
+  },
+  {
+    "category": "JUICE",
+    "name": "تفاح",
+    "price": null
+  },
+  {
+    "category": "JUICE",
+    "name": "ليموناضه",
+    "price": null
+  },
+  {
+    "category": "DRINKS",
+    "name": "لبن",
+    "price": 100
+  },
+  {
+    "category": "DRINKS",
+    "name": "بيبسي",
+    "price": 100
+  },
+  {
+    "category": "DRINKS",
+    "name": "سفن أب",
+    "price": null,
+    "hidden": true
+  },
+  {
+    "category": "DRINKS",
+    "name": "ميرندا",
+    "price": null,
+    "hidden": true
+  },
+  {
+    "category": "DRINKS",
+    "name": "بيبسي دايت",
+    "price": null,
+    "hidden": true
+  }
+]

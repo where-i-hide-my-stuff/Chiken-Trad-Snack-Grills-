@@ -24,7 +24,7 @@ export function Header() {
 
   const pages = [
     ['/menu', 'المنيو'],
-    ['/account', user ? 'حسابي وطلباتي' : 'حسابي'],
+    ...(import.meta.env.MODE !== 'static' ? [['/account', user ? 'حسابي وطلباتي' : 'حسابي']] : []),
     ['/contact', 'فروعنا'],
     ...(isStaff(user) ? [['/staff', 'الإدارة']] : []),
   ];

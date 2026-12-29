@@ -50,7 +50,7 @@ export function Home() {
         <div className="wrap how">
           <h2>{home.how}</h2>
           <ol className="skewer">
-            {home.steps.map(([title, text]) => (
+            {(import.meta.env.MODE === 'static' ? home.callSteps : home.steps).map(([title, text]) => (
               <li key={title}>
                 <h3>{title}</h3>
                 <p>{text}</p>
@@ -77,7 +77,16 @@ export function Home() {
             </div>
             <div>
               <dt>قدّيش التوصيل؟</dt>
-              <dd>{shop?.areas.length ? <Fees /> : 'بتبين الأجرة قبل ما تبعت الطلب.'} الاستلام من الفرع بلا أجرة.</dd>
+              <dd>
+                {shop?.areas.length ? (
+                  <Fees />
+                ) : import.meta.env.MODE === 'static' ? (
+                  'اسأل عن الأجرة لما تدق.'
+                ) : (
+                  'بتبين الأجرة قبل ما تبعت الطلب.'
+                )}{' '}
+                الاستلام من الفرع بلا أجرة.
+              </dd>
             </div>
             <div>
               <dt>كيف بدفع؟</dt>

@@ -8,6 +8,8 @@ from a phone. Everything customers and staff see is in Lebanese Arabic, right to
 |---|---|
 | ![Home page on a phone](docs/pictures/phone-home.jpg) | ![Menu on a laptop, with the order ticket beside it](docs/pictures/laptop-menu.jpg) |
 
+A free test version without server or online orders runs on Cloudflare: see [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md).
+
 **Not live yet.** It needs a host and some facts from the restaurant: see [docs/GO-LIVE.md](docs/GO-LIVE.md).
 
 **Stack:** React 19, TypeScript, Vite and plain CSS · NestJS REST API · PostgreSQL 17 and Prisma ·
