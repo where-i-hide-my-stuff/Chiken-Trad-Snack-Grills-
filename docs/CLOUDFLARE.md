@@ -1,0 +1,28 @@
+# The site on Cloudflare
+
+Cloudflare builds the site from this repository after every push to `main`. `wrangler.jsonc` tells it how.
+
+1. **Plan:** turn on Workers Paid. Containers do not run on the free plan.
+2. **Database:** Cloudflare dashboard, Hyperdrive, Create PlanetScale, and choose **Postgres**. Any other PostgreSQL
+   database works too. Copy its address (the direct one, port 5432).
+3. **Build settings** of the Worker: build command empty, deploy command `npx wrangler deploy`, branch `main`.
+4. **Settings:** the Worker, Settings, Variables and Secrets. Add each as a **Secret**:
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | The address from step 2 |
+   | `JWT_SECRET` | 40 random letters and numbers from a password maker |
+   | `TOTP_KEY` | 40 others. Never change it later |
+   | `APP_ORIGIN` | The address of the site, `https://` included. The site shows it to you while it is missing |
+   | `REQUIRE_EMAIL_VERIFICATION` | `false`, only while testing |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Your sign-in for the staff screens, 12 characters or more |
+
+5. Open the address. The first start makes the tables, the admin and the menu. A page that says
+   "الموقع بعدو مش جاهز" lists the settings that are still missing.
+6. Sign in at `/staff`, turn on two-factor login, then **delete `ADMIN_PASSWORD`**.
+
+Before real customers: an email service (`SMTP_URL`, `MAIL_FROM`), then delete `REQUIRE_EMAIL_VERIFICATION`,
+and the rest of [GO-LIVE.md](GO-LIVE.md).
+
+After 30 minutes without visitors the site sleeps, and the next visitor waits some seconds. `sleepAfter` in
+`cloudflare/worker.mjs` changes that; staying awake costs more. If it does not open, read the Worker's logs.

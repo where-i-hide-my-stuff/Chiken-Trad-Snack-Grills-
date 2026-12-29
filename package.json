@@ -15,12 +15,13 @@
     "db:menu": "npm run db:menu -w api",
     "start": "node scripts/start.js",
     "placeholders": "node scripts/placeholders.js",
-    "test": "npm test -w api && npm test -w web",
+    "test": "npm test -w api && npm test -w web && node --test cloudflare/settings.test.mjs",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@cloudflare/containers": "^0.3.7",
     "@eslint/js": "^10.0.1",
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",

@@ -40,6 +40,8 @@ Give access by inviting people, never by sending a password in a chat.
 
 ## 3. Staging, then production
 
+The host is Cloudflare: do the steps of [CLOUDFLARE.md](CLOUDFLARE.md) in place of steps 1 to 5 and 7 below.
+
 Do all of this for a staging copy first. It gets its own database and its own secrets.
 
 1. On the host, make an app from the image `ghcr.io/<owner>/<repository>:staging` that GitHub builds after every push.

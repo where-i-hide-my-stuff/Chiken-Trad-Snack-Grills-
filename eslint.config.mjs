@@ -9,6 +9,7 @@ export default ts.config(
   ...ts.configs.recommended,
   { files: ['**/*.js'], languageOptions: { sourceType: 'commonjs', globals: globals.node } },
   { files: ['scripts/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { files: ['cloudflare/*.mjs'], languageOptions: { globals: globals.serviceworker } },
   { files: ['**/*.js'], rules: { '@typescript-eslint/no-require-imports': 'off' } },
   {
     files: ['web/src/**/*.tsx'],
